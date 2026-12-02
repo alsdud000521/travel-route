@@ -208,7 +208,7 @@ html,body,#main{background:var(--c-app,#f5f5f5)}
     <div id="mapWrap">
       <div id="map"></div>
       <iframe id="gmap" title="Google 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-      <div id="mapTools"><button id="mGoogle" class="sm">GOOGLE MAPS</button><span id="gTools" style="display:none">
+      <div id="mapTools"><button id="mGoogle" class="sm">OPEN IN GOOGLE MAPS</button><span id="gTools" style="display:none">
         <button id="mLeaf" class="sm on">ROUTE MAP</button><button id="mG" class="sm">GOOGLE MAP</button>
         <button id="mOpen" class="sm p">↗ OPEN IN GOOGLE MAPS</button><button id="mDay" class="sm p">↗ DAY DIRECTIONS</button><button id="mKml" class="sm p">↗ ALL PINS TO GOOGLE MY MAPS</button>
       </span></div>
@@ -395,7 +395,7 @@ function openTheme(){
   openDlg('<h3>THEME</h3><div style="display:grid;grid-template-columns:1fr 64px;gap:8px 12px;align-items:center">'+
     rows.map(r=>'<span>'+r[1]+'</span><input type="color" data-th="'+r[0]+'" value="'+t[r[0]]+'" style="padding:2px;height:34px">').join('')+'<span>MUTED PIN RING</span><input type="checkbox" data-thm '+((getTheme()||{}).pinmuted?'checked':'')+' style="width:26px;height:26px"><span>GRAYSCALE MAP</span><input type="checkbox" data-thg '+(t.gray!==false?'checked':'')+' style="width:26px;height:26px">'+
     D.days.map((d,i)=>'<span>DAY '+(i+1)+' PIN RING</span><input type="color" data-thd="'+i+'" value="'+d.color+'" style="padding:2px;height:34px">').join('')+
-    '</div><div class="row" style="margin-top:12px"><button data-pre="VIVID">VIVID DAYS</button><button data-pre="MAIN">MAIN</button><button data-pre="SKY">SKY</button><button data-pre="MONO">MONO</button><button data-pre="MINT">MINT</button></div><div class="row"><button id="thCloud">CLOUD SAVE</button><button id="thFile">DOWNLOAD FILE</button></div><div class="row"><button id="thReset">RESET</button><button id="thX" class="p">DONE</button></div>');
+    '</div><div class="row" style="margin-top:12px"><button data-pre="VIVID">VIVID DAYS</button><button data-pre="MAIN">MAIN</button><button data-pre="SKY">SKY</button><button data-pre="MONO">MONO</button><button data-pre="MINT">MINT</button></div><div class="row"><button id="thCloud">CLOUD SAVE</button><button id="thFile">DOWNLOAD FILE</button></div><div class="row"><button id="thPins">EXPORT PINS TO GOOGLE MY MAPS</button></div><div class="row"><button id="thReset">RESET</button><button id="thX" class="p">DONE</button></div>');
 }
 $('#dlgBox').addEventListener('input',e=>{
   const t=e.target;
@@ -410,6 +410,7 @@ $('#dlgBox').addEventListener('click',e=>{
   if(b.dataset.pre){const old=getTheme()||{};setTheme(Object.assign({},old.days?{days:old.days}:{},THEME_PRESETS[b.dataset.pre]));applyTheme();openTheme()}
   else if(b.id==='thCloud'){openCloud()}
   else if(b.id==='thFile'){closeDlg();saveHtml()}
+  else if(b.id==='thPins'){closeDlg();$('#mKml').click()}
   else if(b.id==='thReset'){setTheme(null);applyTheme();openTheme()}
   else if(b.id==='thX'&&document.querySelector('#dlgBox [data-th]'))closeDlg();
 });
@@ -462,7 +463,7 @@ $('#mOpen').onclick=()=>{const p=curPlace();if(!p)return toast('장소를 먼저
   window.open(`https://www.google.com/maps/search/?api=1&query=${gq(p)}`,'_blank','noopener')};
 $('#mDay').onclick=()=>{
   const d=(dayFilter&&D.days.find(x=>x.id===dayFilter))||(place(sel)&&day(place(sel).day))||D.days.find(d=>D.places.some(p=>p.day===d.id));
-  const ps=d?D.places.filter(p=>p.day===d.id):[];
+  const all=d?D.places.filter(p=>p.day===d.id):[],pinned=all.filter(hasLL),ps=pinned.length>=2?pinned:all;   // 좌표 있는 장소만 경유지로
   if(ps.length<2)return toast('길찾기는 같은 일차에 장소가 2곳 이상 필요해요');
   const u=new URL('https://www.google.com/maps/dir/');u.searchParams.set('api','1');
   const q=p=>hasLL(p)?`${p.lat},${p.lng}`:((p.name||'')+' '+(p.addr||'')).trim();
@@ -1012,12 +1013,12 @@ $('#mKml').onclick=()=>{
   };
 };
 
-$('#mGoogle').onclick=()=>{
-  openDlg('<h3>GOOGLE MAPS</h3><div style="display:grid;gap:8px"><button id="gmOpen">선택한 장소를 구글맵에서 열기</button><button id="gmDay">이 일차 길찾기 (경유지 순서대로)</button><button id="gmAll">모든 핀을 구글 My Maps로 내보내기</button></div><button id="gmX" style="margin-top:10px">CLOSE</button>');
-  $('#gmX').onclick=closeDlg;
-  $('#gmOpen').onclick=()=>{closeDlg();$('#mOpen').click()};
-  $('#gmDay').onclick=()=>{closeDlg();$('#mDay').click()};
-  $('#gmAll').onclick=()=>{closeDlg();$('#mKml').click()};
+$('#mGoogle').onclick=()=>{   // 구글맵에서 바로 보기: 선택한 장소 → 선택한 일차 길찾기 → 지금 보는 지도 위치
+  const p=place(sel);
+  if(p){$('#mOpen').click();return}
+  if(dayFilter){$('#mDay').click();return}
+  let c=null,z=12;try{c=map.getCenter();z=map.getZoom()}catch(e){}
+  window.open(c?'https://www.google.com/maps/@'+c.lat.toFixed(6)+','+c.lng.toFixed(6)+','+Math.max(3,Math.min(z,20))+'z':'https://www.google.com/maps','_blank','noopener');
 };
 /* ---------- 시작 ---------- */
 load();

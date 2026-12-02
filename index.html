@@ -116,7 +116,6 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
     <button id="bSave" style="background:#0ea5e9;border-color:#0ea5e9;color:#fff">💾 저장</button>
     <button id="bShare">🔗 링크 공유</button>
     <button id="bPdf">📄 PDF</button>
-    <button id="bJson">📁 JSON 백업</button>
   </div>
   <div id="main">
     <div class="col">
@@ -467,14 +466,6 @@ async function checkImport(){
 
 /* ---------- JSON 백업 ---------- */
 $('#bSave').onclick=saveHtml;
-$('#bJson').onclick=()=>{
-  openDlg(`<h3>💾 백업 / 불러오기</h3><div class="row"><button id="jS" class="p">JSON 파일 저장</button><button id="jL">파일 불러오기</button></div><input type="file" id="jF" accept=".json,application/json" hidden><button id="jX" style="margin-top:8px">닫기</button>`);
-  $('#jX').onclick=closeDlg;
-  $('#jS').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download=(D.title||'여행루트')+'.json';a.click();closeDlg()};
-  $('#jL').onclick=()=>$('#jF').click();
-  $('#jF').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.places)throw 0;D=d;sel=null;save();closeDlg();renderAll(true);toast('불러왔어요')}catch(x){toast('올바른 파일이 아니에요')}};
-};
-
 /* ---------- PDF (인쇄 → PDF로 저장) ---------- */
 function routeSvg(){
   const ps=ordered().filter(p=>p.lat!==''&&isFinite(p.lat)&&isFinite(p.lng));if(!ps.length)return '';

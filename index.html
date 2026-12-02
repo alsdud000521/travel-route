@@ -395,7 +395,7 @@ function openTheme(){
   openDlg('<h3>THEME</h3><div style="display:grid;grid-template-columns:1fr 64px;gap:8px 12px;align-items:center">'+
     rows.map(r=>'<span>'+r[1]+'</span><input type="color" data-th="'+r[0]+'" value="'+t[r[0]]+'" style="padding:2px;height:34px">').join('')+'<span>MUTED PIN RING</span><input type="checkbox" data-thm '+((getTheme()||{}).pinmuted?'checked':'')+' style="width:26px;height:26px"><span>GRAYSCALE MAP</span><input type="checkbox" data-thg '+(t.gray!==false?'checked':'')+' style="width:26px;height:26px">'+
     D.days.map((d,i)=>'<span>DAY '+(i+1)+' PIN RING</span><input type="color" data-thd="'+i+'" value="'+d.color+'" style="padding:2px;height:34px">').join('')+
-    '</div><div class="row" style="margin-top:12px"><button data-pre="VIVID">VIVID DAYS</button><button data-pre="MAIN">MAIN</button><button data-pre="SKY">SKY</button><button data-pre="MONO">MONO</button><button data-pre="MINT">MINT</button></div><div class="row"><button id="thCloud">CLOUD SAVE</button><button id="thReset">RESET</button><button id="thX" class="p">DONE</button></div>');
+    '</div><div class="row" style="margin-top:12px"><button data-pre="VIVID">VIVID DAYS</button><button data-pre="MAIN">MAIN</button><button data-pre="SKY">SKY</button><button data-pre="MONO">MONO</button><button data-pre="MINT">MINT</button></div><div class="row"><button id="thCloud">CLOUD SAVE</button><button id="thFile">DOWNLOAD FILE</button></div><div class="row"><button id="thReset">RESET</button><button id="thX" class="p">DONE</button></div>');
 }
 $('#dlgBox').addEventListener('input',e=>{
   const t=e.target;
@@ -409,6 +409,7 @@ $('#dlgBox').addEventListener('click',e=>{
   if(b.dataset.pre==='VIVID'){const th=Object.assign({},getTheme()||{});th.days=VIVID_DAYS.slice();th.daysVer=2;setTheme(th);applyTheme();renderPlaces();drawMap(false);openTheme();return}
   if(b.dataset.pre){const old=getTheme()||{};setTheme(Object.assign({},old.days?{days:old.days}:{},THEME_PRESETS[b.dataset.pre]));applyTheme();openTheme()}
   else if(b.id==='thCloud'){openCloud()}
+  else if(b.id==='thFile'){closeDlg();saveHtml()}
   else if(b.id==='thReset'){setTheme(null);applyTheme();openTheme()}
   else if(b.id==='thX'&&document.querySelector('#dlgBox [data-th]'))closeDlg();
 });
@@ -674,7 +675,8 @@ $('#bSave').onclick=async()=>{
     try{await cloudSave();toast('Saved — the same link now opens this version')}catch(e){toast('Cloud save failed: '+e.message+' (kept on this device)')}
     return;
   }
-  openSaveDlg();
+  try{if(!localStorage.getItem(KEY+'-saveinfo')){localStorage.setItem(KEY+'-saveinfo','1');openSaveDlg();return}}catch(e){}
+  toast('Saved ✓  (kept on this device)');
 };
 /* ---------- PDF (인쇄 → PDF로 저장) ---------- */
 function routeSvg(){

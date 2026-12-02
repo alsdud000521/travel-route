@@ -40,6 +40,7 @@ input,textarea,select{border:1px solid var(--ln);border-radius:8px;padding:8px;b
 #mapTools button{pointer-events:auto;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 #mapTools button.on{background:var(--ac);color:#fff}
 body.gm #mapTools{left:8px;top:auto;bottom:10px}
+.dmemo{width:100%;margin:0 0 6px;background:#fffbe6;border:1.5px dashed #f5c542;border-radius:10px;resize:none;font-size:14px;padding:6px 8px}
 .cand{background:#eef9e8;border-radius:10px;padding:6px 8px 2px;margin:-2px 0 8px 14px}
 .cat{font-weight:700;font-size:13px;margin:4px 0 4px}
 .cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
@@ -81,15 +82,30 @@ body.note #note{display:flex}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0f172aee;color:#fff;padding:10px 16px;border-radius:10px;z-index:5000;display:none}
 #print{display:none}
 @media print{
-  body>*:not(#print){display:none!important}
-  #print{display:block;color:#000;background:#fff}
-  html,body{height:auto;overflow:visible;background:#fff}
-  #print h1{font-size:20px;margin:0 0 8px}#print h3{margin:14px 0 4px;font-size:14px}
-  #print table{border-collapse:collapse;width:100%;font-size:11px}#print td,#print th{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}
-  #print svg{width:100%;height:auto;border:1px solid #999}
-  #print .pre{white-space:pre-wrap;font-size:11px}
-  @page{size:A4 landscape;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing>*:not(#print){display:none!important}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body.printing #print{position:static!important;left:auto!important;width:auto!important;display:block!important}
+  @page{size:A4 portrait;margin:8mm}
 }
+body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:730px}
+#print{color:#111;background:#fff;font-size:11px;line-height:1.35}
+#print .pg{width:730px;margin:0 auto;page-break-after:always}
+#print .pg:last-child{page-break-after:auto}
+#print .hd{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:12px;color:#fff;margin-bottom:6px;font-weight:700;font-size:15px}
+#print .pmap{width:730px;height:400px;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e5e7eb}
+#print .cols{display:grid;grid-template-columns:41% 1fr;gap:10px;margin-top:10px;align-items:start}
+#print .bx{border:1.5px solid #e2e8f0;border-radius:12px;padding:7px 9px;margin-bottom:9px}
+#print .bx h4{margin:0 0 5px;font-size:12px}
+#print .ck2{margin:2px 0}
+#print .tip{background:#fffbe6;border:1.5px dashed #f5c542}
+#print .tip .t{font-size:12px;min-height:34px;white-space:pre-wrap}
+#print .tip .t.ph{color:#9ca3af}
+#print .pit{display:flex;gap:7px;margin-bottom:5px;break-inside:avoid}
+#print .pit .c{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px}
+#print .pit small{color:#64748b}
+#print .cd{margin-top:2px;padding:2px 6px;background:#ecfccb;border-radius:6px;font-size:10px}
+#print .pre{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -330,7 +346,7 @@ function renderPlaces(){
   renderTabs();
   $('#plList').innerHTML=D.days.filter(d=>!dayFilter||d.id===dayFilter).map(d=>{
     const ps=D.places.filter(p=>p.day===d.id);
-    return `<div class="dayh"><span class="dot" style="background:${d.color}"></span><span style="flex:1">${esc(d.name)}</span><button class="sm" data-dr="${d.id}">이름</button></div>`+
+    return `<div class="dayh"><span class="dot" style="background:${d.color}"></span><span style="flex:1">${esc(d.name)}</span><button class="sm" data-dr="${d.id}">이름</button></div><textarea class="dmemo" data-dm="${d.id}" rows="2" placeholder="⭐ 오늘의 추천: 오늘은 ○○ 먹는 날 · ○○ 꼭 보기로 함">${esc(d.memo||"")}</textarea>`+
     ps.map((p,i)=>`<div class="pl ${p.id===sel?'sel':''}" data-pid="${p.id}"><span class="n" style="background:${d.color}">${iconOf(p)}</span>
       <div class="t" data-open="${p.id}"><b>${i+1}. ${esc(p.name||'(이름없음)')}${hasLL(p)?'':' <small>(핀 없음)</small>'}</b><small>${esc(p.time||'')} ${esc(p.addr||'')}</small></div>
       <button class="sm" data-mv="${p.id}" data-dir="-1">▲</button><button class="sm" data-mv="${p.id}" data-dir="1">▼</button></div>${candP(p)}`).join('')||'<small style="color:#64748b">장소 없음</small>';
@@ -410,6 +426,7 @@ $('#plList').onclick=e=>{const t=e.target.closest('[data-open],[data-mv],[data-d
   if(e.target.closest('[data-dr]')){const d=D.days.find(x=>x.id===e.target.closest('[data-dr]').dataset.dr);const n=prompt('일차 이름',d.name);if(n){d.name=n;save();renderPlaces()}return}
   const o=e.target.closest('[data-open]');
   if(o){const id=o.dataset.open;if(sel===id)openNote(id);else select(id)}};   // 첫 탭: 선택·지도이동 / 다시 탭: 노트 페이지
+$('#plList').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.dm){const d=D.days.find(x=>x.id===t.dataset.dm);d.memo=t.value;save()}});
 $('#lkAdd').onclick=()=>askLink(sel&&place(sel)?place(sel).links:D.links);
 $('#lkList').onclick=e=>{
   if(e.target.dataset.ld!=null){(sel&&place(sel)?place(sel).links:D.links).splice(+e.target.dataset.ld,1);save();renderLinks()}
@@ -472,14 +489,57 @@ function routeSvg(){
     q.forEach((p,i)=>g+=`<circle cx="${X(p)}" cy="${Y(p)}" r="11" fill="${d.color}"/><text x="${X(p)}" y="${Y(p)+4}" font-size="12" fill="#fff" text-anchor="middle">${i+1}</text><text x="${X(p)+14}" y="${Y(p)+4}" font-size="13">${esc(p.name)}</text>`)});
   return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#f8fafc"/>${g}</svg>`;
 }
-$('#bPdf').onclick=()=>{
-  $('#print').innerHTML=`<h1>${esc(D.title)}</h1><h3>루트 개요 (지도 없이도 보이는 약도)</h3>${routeSvg()}
-  ${D.days.map(d=>`<h3 style="color:${d.color}">${esc(d.name)}</h3><table><tr><th>#</th><th>장소</th><th>시간</th><th>주소</th><th>링크</th><th>메모</th></tr>`+
-    D.places.filter(p=>p.day===d.id).map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.time)}</td><td>${esc(p.addr)}<br>${p.lat!==''?esc(p.lat+', '+p.lng):''}</td><td>${p.links.map(l=>esc((l.label||'')+' '+l.url)).join('<br>')}</td><td class="pre">${esc(p.note)}</td></tr>`).join('')+`</table>`).join('')}
-  <h3>체크리스트</h3><div>${D.checklist.map(c=>(c.done?'☑ ':'☐ ')+esc(c.text)).join('<br>')||'-'}</div>
-  <h3>Notice</h3><div class="pre">${esc(D.notice)}</div>
-  ${D.links.length?'<h3>공통 링크</h3>'+D.links.map(l=>esc((l.label||'')+' '+l.url)).join('<br>'):''}`;
-  toast('인쇄 창에서 “PDF로 저장”(공유 → 파일에 저장)을 선택하세요');
+const ESRI_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+let pmaps=[];
+function cleanPrint(){pmaps.forEach(m=>{try{m.remove()}catch(e){}});pmaps=[];document.body.classList.remove('printing');$('#print').innerHTML=''}
+window.addEventListener('afterprint',cleanPrint);
+const generalNotice=()=>(D.notice||'').split(/\n\n■ (?:조식·마사지|식당·카페) 후보/)[0];
+function pdfPlace(p,i,color){
+  const cands=(p.cand||[]).map(c=>{const ls=D.links.filter(l=>l.day===p.day&&l.cat===c);return ls.length?`<div class="cd">${esc(c)} 후보: ${ls.map(l=>esc(l.label)).join(' / ')}</div>`:''}).join('');
+  const sub=(p.note||'').split('\n').filter(l=>l&&!l.startsWith('※'))[0]||p.addr||'';
+  return `<div class="pit"><span class="c" style="background:${color}">${iconOf(p)}</span><div><b>${i+1}. ${esc(p.name)}</b> <small>${esc(p.time||'')}</small>${sub?`<br><small>${esc(sub.slice(0,70))}</small>`:''}${cands}</div></div>`;
+}
+function pdfPage(pg,i){
+  const days=pg.id?D.days.filter(d=>d.id===pg.id):D.days;
+  const items=D.checklist.filter(c=>pg.id?c.group===pg.id:ckGroupOf(c)==='pre');
+  const ck=items.length?items.map(c=>`<div class="ck2">${c.done?'☑':'☐'} ${esc(c.text)}</div>`).join(''):'<small>항목 없음</small>';
+  let right='';
+  if(pg.id){
+    const d=days[0],ps=D.places.filter(p=>p.day===d.id);
+    right=`<div class="bx tip"><h4>⭐ 오늘의 추천</h4><div class="t ${d.memo?'':'ph'}">${d.memo?esc(d.memo):'오늘은 (        ) 먹는 날\n(        ) 꼭 보기로 함'}</div></div>
+      <div class="bx"><h4>📍 장소</h4>${ps.map((p,k)=>pdfPlace(p,k,d.color)).join('')||'<small>장소 없음</small>'}</div>`;
+  }else{
+    right=days.map(d=>{const ps=D.places.filter(p=>p.day===d.id);
+      return `<div class="bx"><h4 style="color:${d.color}">● ${esc(d.name)}</h4>${d.memo?`<div style="margin-bottom:3px">⭐ ${esc(d.memo)}</div>`:''}<small>${ps.map(p=>iconOf(p)+esc(p.name)).join(' → ')}</small></div>`}).join('');
+  }
+  return `<section class="pg"><div class="hd" style="background:${pg.color||'#38bdf8'}"><span>🧭 ${esc(D.title)}</span><span>${esc(pg.name)}</span></div>
+    <div class="pmap" id="pm${i}"></div>
+    <div class="cols"><div><div class="bx"><h4>✅ 체크리스트</h4>${ck}</div><div class="bx"><h4>📌 Notice</h4><div class="pre">${esc(generalNotice())}</div></div></div><div>${right}</div></div></section>`;
+}
+function pdfMap(pg,i){
+  const m=L.map('pm'+i,{zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([25.04,121.53],12);
+  const tl=L.tileLayer(ESRI_URL,{maxZoom:19}).addTo(m),pts=[];
+  (pg.id?D.days.filter(d=>d.id===pg.id):D.days).forEach(d=>{
+    const ps=D.places.filter(p=>p.day===d.id&&hasLL(p));
+    if(ps.length>1)L.polyline(ps.map(p=>[+p.lat,+p.lng]),{color:d.color,weight:4,opacity:.85}).addTo(m);
+    ps.forEach(p=>{L.marker([+p.lat,+p.lng],{icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="pin" style="background:${d.color}">${iconOf(p)}</div>`})}).addTo(m);pts.push([+p.lat,+p.lng])});
+  });
+  if(pts.length){
+    let use=pts;
+    if(!pg.id){const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],mA=med(pts.map(p=>p[0])),mO=med(pts.map(p=>p[1]));const near=pts.filter(p=>Math.abs(p[0]-mA)<3&&Math.abs(p[1]-mO)<3);if(near.length)use=near}
+    m.fitBounds(use,{padding:[40,40],maxZoom:16});
+  }
+  pmaps.push(m);
+  return new Promise(r=>{tl.on('load',r);setTimeout(r,7000)});
+}
+$('#bPdf').onclick=async()=>{
+  if(typeof L==='undefined')return toast('지도를 불러오지 못해 PDF를 만들 수 없어요');
+  cleanPrint();
+  const pages=[{id:null,name:'전체 루트'},...D.days.filter(d=>D.places.some(p=>p.day===d.id)).map(d=>({id:d.id,name:d.name,color:d.color}))];
+  document.body.classList.add('printing');
+  $('#print').innerHTML=pages.map(pdfPage).join('');
+  toast('지도 준비 중… 잠시 뒤 인쇄 창이 열려요 (“PDF로 저장” 선택)');
+  await Promise.all(pages.map(pdfMap));
   setTimeout(()=>window.print(),400);
 };
 

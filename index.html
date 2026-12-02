@@ -241,7 +241,7 @@ const ordered=()=>D.days.flatMap(d=>D.places.filter(p=>p.day===d.id));
 let map,layer;
 function initMap(){
   // 확대 버튼·더블탭 1번에 2단계씩: 시내 전체(12) → 동네(14) → 골목(16)
-  map=L.map('map',{zoomControl:true,zoomDelta:2,zoomSnap:1}).setView([25.04,121.53],12);
+  map=L.map('map',{zoomControl:true,zoomDelta:2,zoomSnap:1}).setView([36,128],5);
   // 기본: Esri(현지 표기 + 영문 병기), 대안: OSM(현지 표기). 지도 우측 상단에서 전환
   const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
@@ -285,7 +285,7 @@ function drawMap(fit){
     });
   });
   if(fit==='day'&&pts.length)map.fitBounds(pts,{padding:[50,50],maxZoom:16});   // 선택한 일차 루트 전체가 보이게
-  else if(fit&&pts.length){   // 김해처럼 멀리 떨어진 점은 제외하고 대부분의 장소가 모인 곳에 맞춤
+  else if(fit&&pts.length){   // 공항처럼 멀리 떨어진 점은 제외하고 대부분의 장소가 모인 곳에 맞춤
     const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],mA=med(pts.map(p=>p[0])),mO=med(pts.map(p=>p[1]));
     const near=pts.filter(p=>Math.abs(p[0]-mA)<3&&Math.abs(p[1]-mO)<3);
     map.setView([mA,mO],12);   // 첫 화면: 시내 전체가 보이는 12단계
@@ -300,7 +300,7 @@ function select(id,scroll){sel=id;renderPlaces();renderLinks();drawMap(false);
 const ICONS=[['🥞','조식'],['🍽️','식사'],['☕','카페'],['💆','마사지'],['🛍️','쇼핑·굿즈'],['📷','관광'],['🌃','야경·일몰'],['✈️','공항'],['🚇','이동'],['🏨','숙소'],['📍','기타']];
 const GUESS=[[/공항|airport/i,'✈️'],[/숙소|체크인|체크아웃|호텔|hotel/i,'🏨'],[/마사지|spa|족욕|지압/i,'💆'],[/조식|또우장|두장|딴삥|아침|breakfast/i,'🥞'],
  [/카페|커피|cafe|café|coffee|빙수|밀크티|말차|베이커리|bakery|쿠키/i,'☕'],[/점심|저녁|식당|국수|면선|우육면|딘타이펑|야시장|치킨|맛집|밥|만두|restaurant/i,'🍽️'],
- [/야경|일몰|101|부두/i,'🌃'],[/mrt|지하철|버스|택시|이동|기차/i,'🚇'],[/디화제|츠펑제|융캉제|라오제|마트|쇼핑|문구|굿즈|치이카와|소품|stationery|제$|제 |시장|상점|샵|shop|mall|도장/i,'🛍️']];
+ [/야경|일몰|101|부두/i,'🌃'],[/mrt|지하철|버스|택시|이동|기차/i,'🚇'],[/디화제|츠펑제|융캉제|라오제|마트|쇼핑|문구|굿즈|소품|stationery|제$|제 |시장|상점|샵|shop|mall|도장/i,'🛍️']];
 const iconOf=p=>p.icon||((GUESS.find(g=>g[0].test(p.name||''))||[])[1])||'📷';
 async function geocode(p){
   const tries=[[p.name,p.addr].filter(Boolean).join(' '),p.name].filter((q,i,a)=>q&&a.indexOf(q)===i);
@@ -556,7 +556,7 @@ function pdfPage(pg,i){
     <div class="cols"><div><div class="bx"><h4>✅ 체크리스트</h4>${ck}</div><div class="bx"><h4>📌 Notice</h4><div class="pre">${esc(generalNotice())}</div></div></div><div>${right}</div></div></section>`;
 }
 function pdfMap(pg,i){
-  const m=L.map('pm'+i,{preferCanvas:true,zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([25.04,121.53],12);
+  const m=L.map('pm'+i,{preferCanvas:true,zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([36,128],5);
   const tl=L.tileLayer(ESRI_URL,{maxZoom:19,crossOrigin:true}).addTo(m),pts=[];
   (pg.id?D.days.filter(d=>d.id===pg.id):D.days).forEach(d=>{
     const ps=D.places.filter(p=>p.day===d.id&&hasLL(p));

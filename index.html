@@ -183,6 +183,10 @@ html,body,#main{background:var(--c-app,#f5f5f5)}
 .pl,.cgh,.cand,.dmemo,.lk a{color:#1f2937}
 #bar button,#mapTools button{white-space:nowrap}
 .mapgray #map .leaflet-tile-pane,.mapgray #map .leaflet-gl-layer{filter:grayscale(1) contrast(1.05)}
+.dmemo{background:var(--c-memo,#f4f4f4);border-color:var(--b-memo,#cfcfcf);color:var(--t-memo,#1f2937)}
+.cand{background:var(--c-cand,#f4f4f4);color:var(--t-cand,#1f2937)}
+.card{background:var(--c-card,#e6e6e6);color:var(--t-card,#1f2937)}
+.card small{color:var(--t-card,#1f2937);opacity:.75}
 </style>
 </head>
 <body>
@@ -368,9 +372,10 @@ const ICON_SVG={"bread":"<path d=\"M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h
 const svgIcon=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">'+(ICON_SVG[n]||ICON_SVG['map-pin'])+'</svg>';
 const EMO2ICON={'🥞':'bread','🍽':'tools-kitchen-2','☕':'coffee','💆':'massage','🛍':'shopping-bag','📷':'camera','🌃':'moon-stars','✈':'plane','🚇':'train','🏨':'bed','📍':'map-pin'};
 const pinIcon=(p,s)=>svgIcon(EMO2ICON[iconOf(p).replace(/\uFE0F/g,'')],s||20);
-const THEME_DEFAULT={app:'#f4f4f4',bar:'#f0f0f0',tabs:'#f0f0f0',ck:'#ffffff',nt:'#ffffff',pl:'#ffffff',lk:'#ffffff',ac:'#777777',icon:'#475569',gray:true};
-const THEME_PRESETS={MAIN:Object.assign({},THEME_DEFAULT,{days:["#dcb5b5","#f8dcb0","#eeeab4","#abdfa9","#93a8b8"]}),SKY:{app:'#f5f5f5',bar:'#f0f0f0',tabs:'#f0f0f0',ck:'#fcfcfc',nt:'#fcfcfc',pl:'#fcfcfc',lk:'#fcfcfc',ac:'#0ea5e9',icon:'#475569',gray:true},MONO:{app:'#f5f5f5',bar:'#ffffff',tabs:'#ffffff',ck:'#ffffff',nt:'#ffffff',pl:'#ffffff',lk:'#ffffff',ac:'#111827',icon:'#111827',gray:true},MINT:{app:'#f3f7f5',bar:'#ecf5f1',tabs:'#ecf5f1',ck:'#fbfdfc',nt:'#fbfdfc',pl:'#fbfdfc',lk:'#fbfdfc',ac:'#10b981',icon:'#047857',gray:true}};
+const THEME_DEFAULT={app:'#f4f4f4',bar:'#f0f0f0',tabs:'#f0f0f0',ck:'#ffffff',nt:'#ffffff',pl:'#ffffff',lk:'#ffffff',ac:'#777777',icon:'#475569',gray:true,memo:'#f4f4f4',cand:'#f4f4f4',card:'#e6e6e6',due:'#777777'};
+const THEME_PRESETS={MAIN:Object.assign({},THEME_DEFAULT,{days:["#dcb5b5","#f8dcb0","#eeeab4","#abdfa9","#93a8b8"]}),SKY:{app:'#f5f5f5',bar:'#f0f0f0',tabs:'#f0f0f0',ck:'#fcfcfc',nt:'#fcfcfc',pl:'#fcfcfc',lk:'#fcfcfc',ac:'#0ea5e9',icon:'#475569',gray:true,memo:'#f0f9ff',cand:'#f0f9ff',card:'#e0f2fe',due:'#0ea5e9'},MONO:{app:'#f5f5f5',bar:'#ffffff',tabs:'#ffffff',ck:'#ffffff',nt:'#ffffff',pl:'#ffffff',lk:'#ffffff',ac:'#111827',icon:'#111827',gray:true,memo:'#f5f5f5',cand:'#f5f5f5',card:'#e5e5e5',due:'#111827'},MINT:{app:'#f3f7f5',bar:'#ecf5f1',tabs:'#ecf5f1',ck:'#fbfdfc',nt:'#fbfdfc',pl:'#fbfdfc',lk:'#fbfdfc',ac:'#10b981',icon:'#047857',gray:true,memo:'#ecf5f1',cand:'#ecf5f1',card:'#d5ebe2',due:'#047857'}};
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return 1;const c=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const shade=(hex,f)=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#cccccc';return '#'+[0,2,4].map(i=>Math.round(parseInt(m[1].slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('')};
 const onColor=h=>lum(h)>.45?'#1f2937':'#ffffff';
 function getTheme(){try{const s=JSON.parse(localStorage.getItem(KEY+'-theme'));if(s)return s}catch(e){}return D.theme||null}
 function setTheme(t){D.theme=t;try{if(t)localStorage.setItem(KEY+'-theme',JSON.stringify(t));else localStorage.removeItem(KEY+'-theme')}catch(e){}save()}
@@ -379,10 +384,11 @@ function applyTheme(){
   (th.days||[]).forEach((c,i)=>{if(c&&D.days[i])D.days[i].color=c});
   ['app','bar','tabs','ck','nt','pl','lk'].forEach(k=>{r.setProperty('--c-'+k,t[k]);r.setProperty('--t-'+k,onColor(t[k]))});
   r.setProperty('--ac',t.ac);r.setProperty('--icon',t.icon);document.documentElement.classList.toggle('mapgray',t.gray!==false);
+  ['memo','cand','card'].forEach(k=>{r.setProperty('--c-'+k,t[k]);r.setProperty('--t-'+k,onColor(t[k]));r.setProperty('--b-'+k,shade(t[k],.82))});r.setProperty('--c-due',t.due);
 }
 function openTheme(){
   const t=Object.assign({},THEME_DEFAULT,getTheme()||{});
-  const rows=[['app','BACKGROUND'],['bar','TOP BAR'],['ck','CHECKLIST'],['nt','NOTICE'],['pl','PLACES'],['lk','LINKS / BOOKING'],['tabs','BOTTOM TABS'],['ac','ACCENT'],['icon','PIN ICON']];
+  const rows=[['app','BACKGROUND'],['bar','TOP BAR'],['ck','CHECKLIST'],['nt','NOTICE'],['pl','PLACES'],['lk','LINKS / BOOKING'],['tabs','BOTTOM TABS'],['ac','ACCENT'],['icon','PIN ICON'],['memo','TODAY MEMO BOX'],['cand','CANDIDATES BLOCK'],['card','CANDIDATE CARD'],['due','DUE DATE TEXT']];
   openDlg('<h3>THEME</h3><div style="display:grid;grid-template-columns:1fr 64px;gap:8px 12px;align-items:center">'+
     rows.map(r=>'<span>'+r[1]+'</span><input type="color" data-th="'+r[0]+'" value="'+t[r[0]]+'" style="padding:2px;height:34px">').join('')+'<span>GRAYSCALE MAP</span><input type="checkbox" data-thg '+(t.gray!==false?'checked':'')+' style="width:26px;height:26px">'+
     D.days.map((d,i)=>'<span>DAY '+(i+1)+' PIN RING</span><input type="color" data-thd="'+i+'" value="'+d.color+'" style="padding:2px;height:34px">').join('')+
@@ -468,7 +474,7 @@ function renderChecks(){
   $('#ckList').innerHTML=ckGroups().map(g=>{
     const items=D.checklist.filter(c=>ckGroupOf(c)===g.id),n=items.filter(c=>c.done).length,open=ckOpen===g.id;
     return `<div class="cg"><button class="cgh ${open?'on':''}" data-g="${g.id}"><span>${open?'▾':'▸'} ${esc(g.name)}</span><small>${n}/${items.length}</small></button>`+
-      (open?`<div class="cgb">`+items.map(c=>`<div class="ck ${c.done?'done':''}"><input type="checkbox" data-c="${c.id}" ${c.done?'checked':''}><span>${esc(c.text)}${c.due?` <small style="color:#0ea5e9;white-space:nowrap">${c.due.slice(5).replace("-","/")}</small>`:""}</span><button class="sm" data-cd="${c.id}">✕</button></div>`).join('')+
+      (open?`<div class="cgb">`+items.map(c=>`<div class="ck ${c.done?'done':''}"><input type="checkbox" data-c="${c.id}" ${c.done?'checked':''}><span>${esc(c.text)}${c.due?` <small style="color:var(--c-due,#777);white-space:nowrap">${c.due.slice(5).replace("-","/")}</small>`:""}</span><button class="sm" data-cd="${c.id}">✕</button></div>`).join('')+
         `<div class="add"><input data-ai="${g.id}" placeholder="Add to ${esc(g.name)}"><button class="p" data-add="${g.id}">+</button></div></div>`:'')+`</div>`}).join('');
   const n=D.checklist.filter(c=>c.done).length;$('#prog').textContent=D.checklist.length?`${n}/${D.checklist.length}`:'';
 }

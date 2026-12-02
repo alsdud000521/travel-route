@@ -165,6 +165,8 @@ html,body{background:#f5f5f5}
 .cc.dim{background:#f3f3f3}
 .pl,.lk a{border-color:#ececec}
 #note,#note .hd{background:#fcfcfc}
+.pn h2,#tabs button,#bar button,#mapTools button,.chip,#cal .hd button,#tk .hd button,#cal .hd b,#tk .hd b,.cwk,#cTable th,#note .hd button{text-transform:uppercase;letter-spacing:.07em;font-size:11.5px}
+.pn h2{letter-spacing:.12em;font-size:12px}
 </style>
 </head>
 <body>
@@ -172,39 +174,39 @@ html,body{background:#f5f5f5}
   <div id="bar">
     <span>🧭</span><input id="title" aria-label="여행 제목">
     <span class="sp"></span>
-    <button id="bSave" style="background:#0ea5e9;border-color:#0ea5e9;color:#fff">💾 저장</button>
-    <button id="bShare">🔗 링크 공유</button>
-    <button id="bPdf">📓 굿노트로 열기</button>
+    <button id="bSave" style="background:#0ea5e9;border-color:#0ea5e9;color:#fff">SAVE</button>
+    <button id="bShare">SHARE LINK</button>
+    <button id="bPdf">OPEN IN GOODNOTES</button>
   </div>
   <div id="main">
     <div class="col">
-      <section class="pn"><h2>✅ 체크리스트 <span class="sp"></span><small id="prog"></small></h2>
+      <section class="pn"><h2>CHECKLIST <span class="sp"></span><small id="prog"></small></h2>
         <div class="bd"><div id="ckList"></div></div></section>
-      <section class="pn"><h2>📌 Notice</h2><div class="bd"><textarea id="notice" placeholder="예약 시간, 주의사항 등 메모"></textarea></div></section>
+      <section class="pn"><h2>NOTICE</h2><div class="bd"><textarea id="notice" placeholder="예약 시간, 주의사항 등 메모"></textarea></div></section>
     </div>
     <div id="mapWrap">
       <div id="map"></div>
       <iframe id="gmap" title="Google 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       <div id="mapTools">
-        <button id="mLeaf" class="sm on">루트 지도</button><button id="mG" class="sm">Google 지도</button>
-        <button id="mOpen" class="sm p">↗ 구글맵 앱으로 열기</button><button id="mDay" class="sm p">↗ 일차 길찾기</button>
+        <button id="mLeaf" class="sm on">ROUTE MAP</button><button id="mG" class="sm">GOOGLE MAP</button>
+        <button id="mOpen" class="sm p">↗ OPEN IN GOOGLE MAPS</button><button id="mDay" class="sm p">↗ DAY DIRECTIONS</button>
       </div>
     </div>
     <div class="col">
-      <section class="pn"><h2>📍 장소 <span class="sp"></span><button id="dayAdd" class="sm">+일차</button><button id="plAdd" class="sm p">+상세</button></h2>
+      <section class="pn"><h2>PLACES <span class="sp"></span><button id="dayAdd" class="sm">+ DAY</button><button id="plAdd" class="sm p">+ DETAIL</button></h2>
         <div id="dayTabs"></div>
-        <div class="add" style="margin:0;padding:6px 8px;border-bottom:1px solid var(--ln)"><input id="plQ" placeholder="장소 이름 입력 → Enter (자동 핀)"><button id="plQb" class="p">추가</button></div>
+        <div class="add" style="margin:0;padding:6px 8px;border-bottom:1px solid var(--ln)"><input id="plQ" placeholder="Add a place → Enter (auto pin)"><button id="plQb" class="p">ADD</button></div>
         <div class="bd" id="plList"></div></section>
-      <section class="pn"><h2>🔗 홈페이지 / 예약 <span class="sp"></span><button id="lkAdd" class="sm p">+링크</button></h2>
+      <section class="pn"><h2>LINKS / BOOKING <span class="sp"></span><button id="lkAdd" class="sm p">+ LINK</button></h2>
         <div class="bd" id="lkList"></div></section>
     </div>
   </div>
-  <div id="tabs"><button data-v="map" class="on">1 지도</button><button data-v="cal">2 캘린더</button><button data-v="tab">3 표</button><button data-v="tk">4 티켓</button></div>
+  <div id="tabs"><button data-v="map" class="on">1 MAP</button><button data-v="cal">2 CALENDAR</button><button data-v="tab">3 TABLE</button><button data-v="tk">4 TICKETS</button></div>
 </div>
 
 <div id="note">
-  <div class="hd"><button id="nBack">← 뒤로</button><b id="nDay"></b><span style="flex:1"></span>
-    <button id="nMap">🗺 지도에서 보기</button><button id="nDel">🗑 삭제</button></div>
+  <div class="hd"><button id="nBack">← BACK</button><b id="nDay"></b><span style="flex:1"></span>
+    <button id="nMap">VIEW ON MAP</button><button id="nDel">DELETE</button></div>
   <div class="bd">
     <input class="tt" id="nName" placeholder="장소 이름">
     <div class="row"><div><label>일차</label><select id="nDaySel"></select></div><div><label>시간</label><input id="nTime" placeholder="예: 14:00"></div></div>
@@ -217,12 +219,12 @@ html,body{background:#f5f5f5}
 </div>
 
 <div id="cal">
-  <div class="hd"><button id="cPrev" class="sm nav">◀</button><b id="cTitle" class="nav" style="min-width:110px;text-align:center"></b><button id="cNext" class="sm nav">▶</button><button id="cToday" class="sm nav">오늘</button><span style="flex:1"></span><small id="cHint" style="color:#0c4a6e">할 일을 누르면 날짜·내용 수정, 빈 날짜를 누르면 추가</small></div>
-  <div class="wrap"><div class="cl"><div class="cwk" id="cWk"></div><div class="cgrid" id="cGrid"></div></div><div class="side"><h4 style="margin:0 0 6px">📌 날짜 미정</h4><div id="cSide"></div></div></div>
+  <div class="hd"><button id="cPrev" class="sm nav">◀</button><b id="cTitle" class="nav" style="min-width:110px;text-align:center"></b><button id="cNext" class="sm nav">▶</button><button id="cToday" class="sm nav">TODAY</button><span style="flex:1"></span><small id="cHint" style="color:#0c4a6e">Tap a task to edit · tap a date to add</small></div>
+  <div class="wrap"><div class="cl"><div class="cwk" id="cWk"></div><div class="cgrid" id="cGrid"></div></div><div class="side"><h4 style="margin:0 0 6px">UNSCHEDULED</h4><div id="cSide"></div></div></div>
   <div id="cTable"></div>
 </div>
 <div id="tk">
-  <div class="hd"><b>🎫 티켓</b><span style="flex:1"></span><small style="color:#0c4a6e">이 기기의 브라우저에만 저장돼요 (공개 사이트·공유 링크에 포함되지 않음)</small><button id="tkAdd" class="p sm">＋ 티켓 추가</button><button id="tkBak" class="sm">📤 백업</button><button id="tkRes" class="sm">📥 복원</button><input type="file" id="tkResF" accept="application/json,.json" hidden></div>
+  <div class="hd"><b>TICKETS</b><span style="flex:1"></span><small style="color:#0c4a6e">Stored on this device only — never in shared links</small><button id="tkAdd" class="p sm">+ ADD TICKET</button><button id="tkBak" class="sm">BACKUP</button><button id="tkRes" class="sm">RESTORE</button><input type="file" id="tkResF" accept="application/json,.json" hidden></div>
   <div id="tkList"></div>
 </div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
@@ -400,14 +402,15 @@ $('#mDay').onclick=()=>{
 
 /* ---------- 패널 ---------- */
 let ckOpen='pre';   // 펼쳐진 체크리스트 그룹 (출발 전 / 일차별)
-const ckGroups=()=>[{id:'pre',name:'출발 전'},...D.days.map(d=>({id:d.id,name:d.name.split(' ')[0]}))];
+const dayShort=d=>d.name.split(' ')[0].replace(/^(\d+)일차$/,'DAY $1');
+const ckGroups=()=>[{id:'pre',name:'BEFORE TRIP'},...D.days.map(d=>({id:d.id,name:dayShort(d)}))];
 const ckGroupOf=c=>(c.group&&D.days.some(d=>d.id===c.group))?c.group:'pre';
 function renderChecks(){
   $('#ckList').innerHTML=ckGroups().map(g=>{
     const items=D.checklist.filter(c=>ckGroupOf(c)===g.id),n=items.filter(c=>c.done).length,open=ckOpen===g.id;
     return `<div class="cg"><button class="cgh ${open?'on':''}" data-g="${g.id}"><span>${open?'▾':'▸'} ${esc(g.name)}</span><small>${n}/${items.length}</small></button>`+
       (open?`<div class="cgb">`+items.map(c=>`<div class="ck ${c.done?'done':''}"><input type="checkbox" data-c="${c.id}" ${c.done?'checked':''}><span>${esc(c.text)}${c.due?` <small style="color:#0ea5e9;white-space:nowrap">📅${c.due.slice(5).replace("-","/")}</small>`:""}</span><button class="sm" data-cd="${c.id}">✕</button></div>`).join('')+
-        `<div class="add"><input data-ai="${g.id}" placeholder="${esc(g.name)} 항목 추가"><button class="p" data-add="${g.id}">+</button></div></div>`:'')+`</div>`}).join('');
+        `<div class="add"><input data-ai="${g.id}" placeholder="Add to ${esc(g.name)}"><button class="p" data-add="${g.id}">+</button></div></div>`:'')+`</div>`}).join('');
   const n=D.checklist.filter(c=>c.done).length;$('#prog').textContent=D.checklist.length?`${n}/${D.checklist.length}`:'';
 }
 // 일차별 후보(조식·식당·카페·마사지): 카테고리마다 가게 카드를 가로로 나열 (카드를 누르면 구글맵 검색)
@@ -420,8 +423,8 @@ function candP(p){   // 이 장소(시간대) 바로 아래에 붙는 후보 카
 }
 let dayFilter=null;   // null = 전체, 아니면 해당 일차만 지도·리스트에 표시
 function renderTabs(){
-  $('#dayTabs').innerHTML=`<button class="chip ${dayFilter?'':'on'}" data-df="">전체</button>`+
-    D.days.map(d=>`<button class="chip ${dayFilter===d.id?'on':''}" data-df="${d.id}"><i class="dot" style="background:${d.color}"></i>${esc(d.name.split(' ')[0])}</button>`).join('');
+  $('#dayTabs').innerHTML=`<button class="chip ${dayFilter?'':'on'}" data-df="">ALL</button>`+
+    D.days.map(d=>`<button class="chip ${dayFilter===d.id?'on':''}" data-df="${d.id}"><i class="dot" style="background:${d.color}"></i>${esc(dayShort(d))}</button>`).join('');
 }
 $('#dayTabs').onclick=e=>{const b=e.target.closest('[data-df]');if(!b)return;
   dayFilter=b.dataset.df||null;
@@ -672,8 +675,8 @@ function calInit(){
   calY=+base.slice(0,4);calM=+base.slice(5,7)-1;
 }
 function renderCal(){
-  $('#cTitle').textContent=calY+'년 '+(calM+1)+'월';
-  $('#cWk').innerHTML=['일','월','화','수','목','금','토'].map(x=>'<div>'+x+'</div>').join('');
+  $('#cTitle').textContent=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][calM]+' '+calY;
+  $('#cWk').innerHTML=['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>'<div>'+x+'</div>').join('');
   const first=new Date(calY,calM,1),start=new Date(calY,calM,1-first.getDay()),weeks=Math.ceil((first.getDay()+new Date(calY,calM+1,0).getDate())/7);
   const now=new Date(),tk=ymd(now.getFullYear(),now.getMonth(),now.getDate());
   const by={};D.checklist.forEach(c=>{const k=dateOfItem(c);if(k)(by[k]=by[k]||[]).push(c)});
@@ -723,12 +726,12 @@ function parseDate(s){
 function renderTable(focusId){
   const rows=D.checklist.slice().sort((a,b)=>(dateOfItem(a)||'9999').localeCompare(dateOfItem(b)||'9999'));
   const opts=ckGroups();
-  $('#cTable').innerHTML='<table><tr><th>✓</th><th style="width:130px">날짜</th><th style="width:110px">구분</th><th>할 일</th><th style="width:44px"></th></tr>'+
+  $('#cTable').innerHTML='<table><tr><th>✓</th><th style="width:130px">DATE</th><th style="width:110px">GROUP</th><th>TASK</th><th style="width:44px"></th></tr>'+
     rows.map(c=>'<tr data-id="'+c.id+'" class="'+(c.done?'done':'')+'"><td class="c"><input type="checkbox" class="k" style="width:20px;height:20px" '+(c.done?'checked':'')+'></td>'+
     '<td><input type="text" class="d" placeholder="12/05" value="'+esc(dateOfItem(c))+'"></td>'+
     '<td><select class="g">'+opts.map(g=>'<option value="'+g.id+'" '+(ckGroupOf(c)===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></td>'+
     '<td><input type="text" class="t" value="'+esc(c.text)+'"></td><td class="c"><button class="sm x" tabindex="-1">✕</button></td></tr>').join('')+
-    '</table><div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button id="tAdd" class="p">＋ 행 추가</button><button id="tSort">날짜순 정렬</button><small style="color:#64748b">Tab: 다음 칸 · Enter: 아래 행(마지막이면 새 행) · 날짜는 12/5, 1205, 2026-12-05 모두 가능</small></div>';
+    '</table><div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button id="tAdd" class="p">+ ADD ROW</button><button id="tSort">SORT BY DATE</button><small style="color:#64748b">Tab: 다음 칸 · Enter: 아래 행(마지막이면 새 행) · 날짜는 12/5, 1205, 2026-12-05 모두 가능</small></div>';
   if(focusId){const t=document.querySelector('#cTable tr[data-id="'+focusId+'"] .t');t&&t.focus()}
 }
 function addRow(after){

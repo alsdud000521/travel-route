@@ -107,6 +107,18 @@ body.ctab #cTable{display:block}
 #tabs{display:flex;align-items:flex-end;gap:2px;padding:0 8px;background:#e2e8f0;border-top:1px solid #cbd5e1;min-width:0}
 #tabs button{min-height:34px;border-radius:0 0 10px 10px;border:1px solid #cbd5e1;border-top:0;background:#f1f5f9;padding:0 20px;font-weight:700;color:#475569}
 #tabs button.on{background:#fff;color:#0369a1;box-shadow:inset 0 3px 0 var(--ac)}
+/* 티켓(지갑) */
+#tk{position:fixed;left:0;right:0;top:calc(48px + env(safe-area-inset-top));bottom:calc(40px + env(safe-area-inset-bottom));background:#f1f5f9;z-index:3500;display:none;flex-direction:column}
+body.tkv #tk{display:flex}
+#tk .hd{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#e0f2fe;border-bottom:1px solid #bae6fd}
+#tkList{flex:1;overflow:auto;padding:18px 14% 200px;-webkit-overflow-scrolling:touch}
+.tkc{position:relative;height:190px;border-radius:18px;padding:14px 16px;box-shadow:0 -3px 10px rgba(15,23,42,.18);cursor:pointer;display:flex;gap:12px;overflow:hidden;color:#0f172a}
+.tkc+.tkc{margin-top:-106px}
+.tkc .k{flex:1;min-width:0}.tkc .k b{display:block;font-size:19px;line-height:1.25}.tkc .k small{display:block;opacity:.75;margin-top:2px;font-size:13px}
+.tkc .th{width:96px;height:96px;border-radius:10px;background:#fff8 center/cover no-repeat;flex:none;align-self:flex-end;margin-bottom:6px}
+#tkList .empty{text-align:center;color:#64748b;margin-top:60px;line-height:1.7}
+#dlg .tkimg{width:100%;border-radius:10px;border:1px solid #e2e8f0}
+#dlg iframe.tkpdf{width:100%;height:60vh;border:1px solid #e2e8f0;border-radius:10px}
 /* 공유/모달 */
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4000;display:none;align-items:center;justify-content:center}
 #dlg.on{display:flex}#dlg .box{background:#fff;border-radius:14px;padding:18px;width:min(560px,92vw);max-height:86vh;overflow:auto}
@@ -173,7 +185,7 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
         <div class="bd" id="lkList"></div></section>
     </div>
   </div>
-  <div id="tabs"><button data-v="map" class="on">1 지도</button><button data-v="cal">2 캘린더</button><button data-v="tab">3 표</button></div>
+  <div id="tabs"><button data-v="map" class="on">1 지도</button><button data-v="cal">2 캘린더</button><button data-v="tab">3 표</button><button data-v="tk">4 티켓</button></div>
 </div>
 
 <div id="note">
@@ -194,6 +206,10 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
   <div class="hd"><button id="cPrev" class="sm nav">◀</button><b id="cTitle" class="nav" style="min-width:110px;text-align:center"></b><button id="cNext" class="sm nav">▶</button><button id="cToday" class="sm nav">오늘</button><span style="flex:1"></span><small id="cHint" style="color:#0c4a6e">할 일을 누르면 날짜·내용 수정, 빈 날짜를 누르면 추가</small></div>
   <div class="wrap"><div class="cl"><div class="cwk" id="cWk"></div><div class="cgrid" id="cGrid"></div></div><div class="side"><h4 style="margin:0 0 6px">📌 날짜 미정</h4><div id="cSide"></div></div></div>
   <div id="cTable"></div>
+</div>
+<div id="tk">
+  <div class="hd"><b>🎫 티켓</b><span style="flex:1"></span><small style="color:#0c4a6e">이 기기의 브라우저에만 저장돼요 (공개 사이트·공유 링크에 포함되지 않음)</small><button id="tkAdd" class="p sm">＋ 티켓 추가</button><button id="tkBak" class="sm">📤 백업</button><button id="tkRes" class="sm">📥 복원</button><input type="file" id="tkResF" accept="application/json,.json" hidden></div>
+  <div id="tkList"></div>
 </div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="toast"></div>
@@ -727,13 +743,90 @@ function calView(tab){
 }
 // 하단 시트 탭: 1 지도 / 2 캘린더 / 3 표
 function setView(v){
-  document.body.classList.toggle('cal',v!=='map');
+  document.body.classList.toggle('cal',v==='cal'||v==='tab');
+  document.body.classList.toggle('tkv',v==='tk');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='map'){setTimeout(()=>{try{map.invalidateSize()}catch(e){}},50);return}
+  if(v==='tk'){renderTickets();return}
   if(v==='cal')calInit();
   calView(v==='tab');
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+/* ---------- 티켓 (지갑) : 이 기기 IndexedDB에만 저장 ---------- */
+const TK_KINDS=[['flight','✈️','항공','#7dd3fc'],['hotel','🏨','숙소','#c4b5fd'],['transit','🚇','교통','#6ee7b7'],['entry','🎟️','입장·관광','#fde68a'],['food','🍽️','식당·예약','#fda4af'],['etc','🎫','기타','#cbd5e1']];
+const tkKind=k=>TK_KINDS.find(x=>x[0]===k)||TK_KINDS[5];
+const TDB={
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('travelRouteTickets',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async all(){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('t').objectStore('t').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})},
+  async put(o){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('t','readwrite');t.objectStore('t').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+  async del(id){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('t','readwrite');t.objectStore('t').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+};
+let tkUrls=[];
+function tkGuess(name){const s=(name||'').toLowerCase();
+  if(/항공|flight|boarding|탑승|e-?ticket|항공권|air/.test(s))return 'flight';
+  if(/숙소|hotel|호텔|booking|agoda|호스텔|체크인/.test(s))return 'hotel';
+  if(/mrt|지하철|버스|기차|thsr|고속철|택시|교통|metro/.test(s))return 'transit';
+  if(/입장|티켓|ticket|klook|kkday|입장권|전망대|101/.test(s))return 'entry';
+  if(/예약|식당|reservation|dinner|lunch/.test(s))return 'food';
+  return 'etc';
+}
+async function renderTickets(){
+  tkUrls.forEach(u=>URL.revokeObjectURL(u));tkUrls=[];
+  let list=[];try{list=await TDB.all()}catch(e){$('#tkList').innerHTML='<div class="empty">이 브라우저에서는 티켓 저장소를 쓸 수 없어요 (비공개 탐색 모드일 수 있어요)</div>';return}
+  list.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.created||0)-(b.created||0));
+  if(!list.length){$('#tkList').innerHTML='<div class="empty">🎫<br>아직 티켓이 없어요.<br>오른쪽 위 <b>＋ 티켓 추가</b>로 항공권·숙소 예약·입장권 스캔본(사진·PDF)을 넣어 보세요.<br><small>이 기기 브라우저에만 저장되고, 공개 사이트와 공유 링크에는 올라가지 않아요.</small></div>';return}
+  $('#tkList').innerHTML=list.map(t=>{
+    const k=tkKind(t.kind);let th='';
+    if(t.blob&&/^image\//.test(t.mime)){const u=URL.createObjectURL(t.blob);tkUrls.push(u);th='<div class="th" style="background-image:url('+u+')"></div>'}
+    else th='<div class="th" style="display:flex;align-items:center;justify-content:center;font-size:38px">'+(/pdf/.test(t.mime||'')?'📄':k[1])+'</div>';
+    return '<div class="tkc" data-tk="'+t.id+'" style="background:'+k[3]+'"><div class="k"><small>'+k[1]+' '+esc(k[2])+'</small><b>'+esc(t.title||'(이름 없음)')+'</b><small>'+esc(t.date||'')+'</small>'+(t.note?'<small>'+esc(t.note.slice(0,60))+'</small>':'')+'</div>'+th+'</div>'}).join('');
+}
+function tkForm(t){
+  const isNew=!t;t=t||{id:uid(),title:'',kind:'etc',date:'',note:'',created:Date.now()};
+  openDlg('<h3>'+(isNew?'티켓 추가':'티켓 수정')+'</h3>'+
+    '<label style="font-size:13px;color:#64748b">스캔본 / 사진 / PDF '+(isNew?'':'(바꿀 때만 선택)')+'</label><input type="file" id="tF" accept="image/*,application/pdf">'+
+    '<label style="font-size:13px;color:#64748b">이름</label><input id="tT" value="'+esc(t.title)+'" placeholder="예: 출발→도착 항공권">'+
+    '<div class="row"><div><label style="font-size:13px;color:#64748b">종류</label><select id="tK">'+TK_KINDS.map(k=>'<option value="'+k[0]+'" '+(k[0]===t.kind?'selected':'')+'>'+k[1]+' '+k[2]+'</option>').join('')+'</select></div><div><label style="font-size:13px;color:#64748b">날짜</label><input type="date" id="tD" value="'+esc(t.date||'')+'"></div></div>'+
+    '<label style="font-size:13px;color:#64748b">메모 (좌석·예약번호 등)</label><input id="tN" value="'+esc(t.note||'')+'">'+
+    '<div class="row"><button id="tX">취소</button><button id="tOk" class="p">저장</button></div>');
+  $('#tX').onclick=closeDlg;
+  $('#tF').onchange=e=>{const f=e.target.files[0];if(f&&!$('#tT').value.trim()){const n=f.name.replace(/\.[^.]+$/,'');$('#tT').value=n;$('#tK').value=tkGuess(n)}};
+  $('#tOk').onclick=async()=>{
+    const f=$('#tF').files[0];
+    if(isNew&&!f)return toast('스캔본(사진 또는 PDF)을 선택하세요');
+    if(f){t.blob=f;t.mime=f.type||'application/octet-stream';t.fname=f.name}
+    t.title=$('#tT').value.trim()||(f?f.name.replace(/\.[^.]+$/,''):'티켓');t.kind=$('#tK').value;t.date=$('#tD').value;t.note=$('#tN').value.trim();
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();await TDB.put(t);closeDlg();renderTickets();toast('저장했어요')}
+    catch(e){toast('저장하지 못했어요 (저장 공간 부족?)')}
+  };
+}
+async function tkDetail(id){
+  const t=(await TDB.all()).find(x=>x.id===id);if(!t)return;
+  const k=tkKind(t.kind),u=t.blob?URL.createObjectURL(t.blob):'';tkUrls.push(u);
+  const media=!u?'':/^image\//.test(t.mime)?'<img class="tkimg" src="'+u+'" alt="">':'<iframe class="tkpdf" src="'+u+'"></iframe><p><a href="'+u+'" target="_blank" rel="noopener">PDF 새 창으로 열기</a></p>';
+  openDlg('<h3>'+k[1]+' '+esc(t.title)+'</h3><p style="color:#64748b;margin:2px 0 8px">'+esc(k[2])+(t.date?' · '+esc(t.date):'')+(t.note?' · '+esc(t.note):'')+'</p>'+media+
+    '<div class="row"><button id="dDel">🗑 삭제</button><button id="dEd">✏️ 수정</button><button id="dX" class="p">닫기</button></div>');
+  $('#dX').onclick=closeDlg;
+  $('#dEd').onclick=()=>tkForm(t);
+  $('#dDel').onclick=async()=>{if(confirm('이 티켓을 삭제할까요? (이 기기에서 지워져요)')){await TDB.del(id);closeDlg();renderTickets()}};
+}
+const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+$('#tkAdd').onclick=()=>tkForm();
+$('#tkList').onclick=e=>{const c=e.target.closest('[data-tk]');if(c)tkDetail(c.dataset.tk)};
+$('#tkBak').onclick=async()=>{
+  const all=await TDB.all();if(!all.length)return toast('백업할 티켓이 없어요');
+  const out=[];for(const t of all){const o=Object.assign({},t);if(t.blob)o.data=await blobToData(t.blob);delete o.blob;out.push(o)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,tickets:out})],{type:'application/json'}));a.download='여행루트-티켓백업.json';document.body.appendChild(a);a.click();a.remove();
+  toast('백업 파일을 저장했어요. 개인 파일이니 공개된 곳에 올리지 마세요');
+};
+$('#tkRes').onclick=()=>$('#tkResF').click();
+$('#tkResF').onchange=async e=>{
+  try{const j=JSON.parse(await e.target.files[0].text());let n=0;
+    for(const o of j.tickets||[]){const t=Object.assign({},o);if(o.data){t.blob=await (await fetch(o.data)).blob()}delete t.data;if(!t.id)t.id=uid();await TDB.put(t);n++}
+    renderTickets();toast(n+'개 복원했어요')}catch(x){toast('올바른 백업 파일이 아니에요')}
+  e.target.value='';
+};
+
 /* ---------- 시작 ---------- */
 load();
 if(typeof L!=="undefined")initMap();else{map={invalidateSize(){},panTo(){}};layer={clearLayers(){}};}

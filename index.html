@@ -55,11 +55,11 @@ body.gm #mapTools{left:8px;top:auto;bottom:10px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .pl{display:flex;align-items:center;gap:6px;padding:6px;min-height:48px;border:1px solid var(--ln);border-radius:10px;margin-bottom:6px;background:#fff}
 .pl.sel{border-color:var(--ac);background:#f0f9ff}
-.pl .n{width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.pl .n{color:var(--icon,#475569);width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 .pl .t{flex:1;min-width:0}.pl .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .t small{color:var(--mu)}
 .lk{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .lk a{flex:1;display:block;padding:10px;border:1px solid var(--ln);border-radius:10px;color:var(--ac);text-decoration:none;word-break:break-all;min-height:44px}
-.pin{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #94a3b8;filter:saturate(.45);box-shadow:0 1px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.pin{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #94a3b8;color:var(--icon,#475569);box-shadow:0 1px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
 .pin.sel{outline:4px solid #0c4a6e;transform:scale(1.15)}
 #map.low .pin{transform:scale(.62)}#map.low .pin.sel{transform:scale(.8)}
 .pl .n{font-size:15px}
@@ -83,7 +83,7 @@ body.cal #cal{display:flex}
 .cc{border:1px solid #e2e8f0;background:#fff;padding:3px;overflow:hidden;min-height:80px;cursor:pointer}
 .cc.dim{background:#f1f5f9;color:#94a3b8}
 .cc .dn{font-size:12px;font-weight:700;display:inline-block;margin-bottom:1px}
-.cc.tdy .dn{background:#0ea5e9;color:#fff;border-radius:10px;padding:0 6px}
+.cc.tdy .dn{background:var(--ac);color:#fff;border-radius:10px;padding:0 6px}
 .cchip{font-size:11.5px;border-radius:6px;padding:2px 4px;margin:2px 0;background:#e0f2fe;color:#075985;line-height:1.3}
 .cchip.done{text-decoration:line-through;opacity:.55}
 .cbar{font-size:11px;color:#fff;border-radius:6px;padding:2px 4px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
@@ -144,7 +144,7 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
 #print .tip .t{font-size:12px;min-height:34px;white-space:pre-wrap}
 #print .tip .t.ph{color:#9ca3af}
 #print .pit{display:flex;gap:7px;margin-bottom:5px;break-inside:avoid}
-#print .pit .c{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px}
+#print .pit .c{color:#475569;width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px}
 #print .pit small{color:#64748b}
 #print .cd{margin-top:2px;padding:2px 6px;background:#e0f2fe;border-radius:6px;font-size:10px}
 #print .pre{white-space:pre-wrap}
@@ -167,14 +167,30 @@ html,body{background:#f5f5f5}
 #note,#note .hd{background:#fcfcfc}
 .pn h2,#tabs button,#bar button,#mapTools button,.chip,#cal .hd button,#tk .hd button,#cal .hd b,#tk .hd b,.cwk,#cTable th,#note .hd button{text-transform:uppercase;letter-spacing:.07em;font-size:11.5px}
 .pn h2{letter-spacing:.12em;font-size:12px}
+/* 구역별 색상 (THEME) */
+html,body,#main{background:var(--c-app,#f5f5f5)}
+#bar{background:var(--c-bar,#f0f0f0);color:var(--t-bar,#1f2937)}
+#bar input{color:var(--t-bar,#1f2937)}
+#tabs{background:var(--c-tabs,#f0f0f0)}
+#tabs button{color:var(--t-tabs,#6b7280)}
+#tabs button.on{color:var(--ac)}
+#main>.col:first-child>.pn:nth-child(1){background:var(--c-ck,#fcfcfc);color:var(--t-ck,#1f2937)}
+#main>.col:first-child>.pn:nth-child(2){background:var(--c-nt,#fcfcfc);color:var(--t-nt,#1f2937)}
+#main>.col:last-child>.pn:nth-child(1){background:var(--c-pl,#fcfcfc);color:var(--t-pl,#1f2937)}
+#main>.col:last-child>.pn:nth-child(2){background:var(--c-lk,#fcfcfc);color:var(--t-lk,#1f2937)}
+.pn h2{color:inherit}
+#notice{background:transparent;color:inherit}
+.pl,.cgh,.cand,.dmemo,.lk a{color:#1f2937}
+#bar button,#mapTools button{white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="bar">
-    <span>🧭</span><input id="title" aria-label="여행 제목">
+    <span></span><input id="title" aria-label="여행 제목">
     <span class="sp"></span>
-    <button id="bSave" style="background:#0ea5e9;border-color:#0ea5e9;color:#fff">SAVE</button>
+    <button id="bTheme">THEME</button>
+    <button id="bSave" style="background:var(--ac);border-color:var(--ac);color:#fff">SAVE</button>
     <button id="bShare">SHARE LINK</button>
     <button id="bPdf">OPEN IN GOODNOTES</button>
   </div>
@@ -189,7 +205,7 @@ html,body{background:#f5f5f5}
       <iframe id="gmap" title="Google 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       <div id="mapTools">
         <button id="mLeaf" class="sm on">ROUTE MAP</button><button id="mG" class="sm">GOOGLE MAP</button>
-        <button id="mOpen" class="sm p">↗ OPEN IN GOOGLE MAPS</button><button id="mDay" class="sm p">↗ DAY DIRECTIONS</button>
+        <button id="mOpen" class="sm p">↗ OPEN IN GOOGLE MAPS</button><button id="mDay" class="sm p">↗ DAY DIRECTIONS</button><button id="mKml" class="sm p">↗ ALL PINS TO GOOGLE MY MAPS</button>
       </div>
     </div>
     <div class="col">
@@ -211,7 +227,7 @@ html,body{background:#f5f5f5}
     <input class="tt" id="nName" placeholder="장소 이름">
     <div class="row"><div><label>일차</label><select id="nDaySel"></select></div><div><label>시간</label><input id="nTime" placeholder="예: 14:00"></div></div>
     <label>주소</label><input id="nAddr" placeholder="주소">
-    <div class="row"><div><label>아이콘 (지도 핀)</label><select id="nIcon"></select></div><div><label>&nbsp;</label><button id="nGeo" style="width:100%">📍 이름·주소로 위치 찾기</button></div></div>
+    <div class="row"><div><label>아이콘 (지도 핀)</label><select id="nIcon"></select></div><div><label>&nbsp;</label><button id="nGeo" style="width:100%">이름·주소로 위치 찾기</button></div></div>
     <div class="row"><div><label>위도</label><input id="nLat" inputmode="decimal"></div><div><label>경도</label><input id="nLng" inputmode="decimal"></div></div>
     <label>홈페이지 / 예약 링크</label><div id="nLinks"></div><button id="nLkAdd" class="sm">+ 링크 추가</button>
     <label>노트</label><textarea class="memo" id="nMemo" placeholder="자유롭게 메모하세요"></textarea>
@@ -311,7 +327,7 @@ function drawMap(fit){
     const ps=D.places.filter(p=>p.day===d.id&&isFinite(p.lat)&&isFinite(p.lng)&&p.lat!==''&&p.lng!=='');
     if(ps.length>1)L.polyline(ps.map(p=>[+p.lat,+p.lng]),{color:d.color,weight:4,opacity:.8}).addTo(layer);
     ps.forEach((p,i)=>{
-      const ic=L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="pin ${p.id===sel?'sel':''}" style="border-color:${muted(d.color)}">${iconOf(p)}</div>`});
+      const ic=L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="pin ${p.id===sel?'sel':''}" style="border-color:${muted(d.color)}">${pinIcon(p)}</div>`});
       L.marker([+p.lat,+p.lng],{icon:ic}).addTo(layer).bindTooltip(p.name).on('click',()=>{select(p.id,true)});
       pts.push([+p.lat,+p.lng]);
     });
@@ -331,8 +347,8 @@ function select(id,scroll){sel=id;renderPlaces();renderLinks();drawMap(false);
 /* ---------- 아이콘 · 자동 위치 찾기 ---------- */
 const ICONS=[['🥞','조식'],['🍽️','식사'],['☕','카페'],['💆','마사지'],['🛍️','쇼핑·굿즈'],['📷','관광'],['🌃','야경·일몰'],['✈️','공항'],['🚇','이동'],['🏨','숙소'],['📍','기타']];
 const GUESS=[[/공항|airport/i,'✈️'],[/숙소|체크인|체크아웃|호텔|hotel/i,'🏨'],[/마사지|spa|족욕|지압/i,'💆'],[/조식|또우장|두장|딴삥|아침|breakfast/i,'🥞'],
- [/카페|커피|cafe|café|coffee|빙수|밀크티|말차|베이커리|bakery|쿠키/i,'☕'],[/점심|저녁|식당|국수|면선|우육면|딘타이펑|야시장|치킨|맛집|밥|만두|restaurant/i,'🍽️'],
- [/야경|일몰|101|부두/i,'🌃'],[/mrt|지하철|버스|택시|이동|기차/i,'🚇'],[/디화제|츠펑제|융캉제|라오제|마트|쇼핑|문구|굿즈|소품|stationery|제$|제 |시장|상점|샵|shop|mall|도장/i,'🛍️']];
+ [/카페|커피|cafe|café|coffee|빙수|밀크티|말차|베이커리|bakery|쿠키/i,'☕'],[/점심|저녁|식당|국수|면선|우육면|딘타이펑|야시장|치킨|맛집|밥|만두|restaurant/i,''],
+ [/야경|일몰|101|부두/i,''],[/mrt|지하철|버스|택시|이동|기차/i,''],[/디화제|츠펑제|융캉제|라오제|마트|쇼핑|문구|굿즈|소품|stationery|제$|제 |시장|상점|샵|shop|mall|도장/i,'']];
 function muted(hex){   // 핀 테두리용: 일차 색의 채도를 낮춘 색
   const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#94a3b8';
   const r=parseInt(m[1].slice(0,2),16)/255,g=parseInt(m[1].slice(2,4),16)/255,b=parseInt(m[1].slice(4,6),16)/255;
@@ -342,6 +358,39 @@ function muted(hex){   // 핀 테두리용: 일차 색의 채도를 낮춘 색
   const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return Math.round(255*(t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p))},x=n=>n.toString(16).padStart(2,'0');
   return '#'+x(f(hh+1/3))+x(f(hh))+x(f(hh-1/3));
 }
+const ICON_SVG={"bread":"<path d=\"M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8.764a3 3 0 0 1 1.824 -5.231h12.176v-.005z\" />","tools-kitchen-2":"<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12zm0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\" />","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\" /> <path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /> <path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /> <path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5z\" /> <path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\" />","massage":"<path d=\"M4 17m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M9 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M4 22l4 -2v-3h12\" /> <path d=\"M11 20h9\" /> <path d=\"M8 14l3 -2l1 -4c3 1 3 4 3 6\" />","shopping-bag":"<path d=\"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304z\" /> <path d=\"M9 11v-5a3 3 0 0 1 6 0v5\" />","camera":"<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\" /> <path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />","moon-stars":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z\" /> <path d=\"M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2\" /> <path d=\"M19 11h2m-1 -1v2\" />","plane":"<path d=\"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z\" />","train":"<path d=\"M21 13c0 -3.87 -3.37 -7 -10 -7h-8\" /> <path d=\"M3 15h16a2 2 0 0 0 2 -2\" /> <path d=\"M3 6v5h17.5\" /> <path d=\"M3 10l0 4\" /> <path d=\"M8 11l0 -5\" /> <path d=\"M13 11l0 -4.5\" /> <path d=\"M3 19l18 0\" />","bed":"<path d=\"M7 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M22 17v-3h-20\" /> <path d=\"M2 8v9\" /> <path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z\" />","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /> <path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z\" />","ticket":"<path d=\"M15 5l0 2\" /> <path d=\"M15 11l0 2\" /> <path d=\"M15 17l0 2\" /> <path d=\"M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2\" />"};
+const svgIcon=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">'+(ICON_SVG[n]||ICON_SVG['map-pin'])+'</svg>';
+const EMO2ICON={'🥞':'bread','🍽':'tools-kitchen-2','☕':'coffee','💆':'massage','🛍':'shopping-bag','📷':'camera','🌃':'moon-stars','✈':'plane','🚇':'train','🏨':'bed','📍':'map-pin'};
+const pinIcon=(p,s)=>svgIcon(EMO2ICON[iconOf(p).replace(/\uFE0F/g,'')],s||20);
+const THEME_DEFAULT={app:'#f5f5f5',bar:'#f0f0f0',tabs:'#f0f0f0',ck:'#fcfcfc',nt:'#fcfcfc',pl:'#fcfcfc',lk:'#fcfcfc',ac:'#0ea5e9',icon:'#475569'};
+const THEME_PRESETS={SKY:Object.assign({},THEME_DEFAULT),MONO:{app:'#f5f5f5',bar:'#ffffff',tabs:'#ffffff',ck:'#ffffff',nt:'#ffffff',pl:'#ffffff',lk:'#ffffff',ac:'#111827',icon:'#111827'},MINT:{app:'#f3f7f5',bar:'#ecf5f1',tabs:'#ecf5f1',ck:'#fbfdfc',nt:'#fbfdfc',pl:'#fbfdfc',lk:'#fbfdfc',ac:'#10b981',icon:'#047857'}};
+const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return 1;const c=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const onColor=h=>lum(h)>.45?'#1f2937':'#ffffff';
+function applyTheme(){
+  const t=Object.assign({},THEME_DEFAULT,D.theme||{}),r=document.documentElement.style;
+  ['app','bar','tabs','ck','nt','pl','lk'].forEach(k=>{r.setProperty('--c-'+k,t[k]);r.setProperty('--t-'+k,onColor(t[k]))});
+  r.setProperty('--ac',t.ac);r.setProperty('--icon',t.icon);
+}
+function openTheme(){
+  const t=Object.assign({},THEME_DEFAULT,D.theme||{});
+  const rows=[['app','BACKGROUND'],['bar','TOP BAR'],['ck','CHECKLIST'],['nt','NOTICE'],['pl','PLACES'],['lk','LINKS / BOOKING'],['tabs','BOTTOM TABS'],['ac','ACCENT'],['icon','PIN ICON']];
+  openDlg('<h3>THEME</h3><div style="display:grid;grid-template-columns:1fr 64px;gap:8px 12px;align-items:center">'+
+    rows.map(r=>'<span>'+r[1]+'</span><input type="color" data-th="'+r[0]+'" value="'+t[r[0]]+'" style="padding:2px;height:34px">').join('')+
+    D.days.map((d,i)=>'<span>DAY '+(i+1)+' PIN RING</span><input type="color" data-thd="'+i+'" value="'+d.color+'" style="padding:2px;height:34px">').join('')+
+    '</div><div class="row" style="margin-top:12px"><button data-pre="SKY">SKY</button><button data-pre="MONO">MONO</button><button data-pre="MINT">MINT</button></div><div class="row"><button id="thReset">RESET</button><button id="thX" class="p">DONE</button></div>');
+}
+$('#dlgBox').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.th){D.theme=Object.assign({},THEME_DEFAULT,D.theme||{});D.theme[t.dataset.th]=t.value;applyTheme();save()}
+  if(t.dataset&&t.dataset.thd!==undefined){D.days[+t.dataset.thd].color=t.value;save();renderPlaces();drawMap(false)}
+});
+$('#dlgBox').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pre){D.theme=Object.assign({},THEME_PRESETS[b.dataset.pre]);applyTheme();save();openTheme()}
+  else if(b.id==='thReset'){D.theme=null;applyTheme();save();openTheme()}
+  else if(b.id==='thX'&&document.querySelector('#dlgBox [data-th]'))closeDlg();
+});
+$('#bTheme').onclick=openTheme;
 const iconOf=p=>p.icon||((GUESS.find(g=>g[0].test(p.name||''))||[])[1])||'📷';
 async function geocode(p){
   const tries=[[p.name,p.addr].filter(Boolean).join(' '),p.name].filter((q,i,a)=>q&&a.indexOf(q)===i);
@@ -360,7 +409,7 @@ async function findPlace(p,quiet){
   if(r===true){
     if(curNote===p.id){$('#nLat').value=p.lat;$('#nLng').value=p.lng}
     else{renderAll(false);select(p.id);if(typeof L!=='undefined'&&map.setView)map.setView([p.lat,p.lng],Math.max(map.getZoom(),14))}
-    toast('📍 지도에 핀을 찍었어요 (위치가 다르면 위도·경도를 고치세요)');
+    toast('지도에 핀을 찍었어요 (위치가 다르면 위도·경도를 고치세요)');
   }else if(!quiet)toast(r==='offline'?'위치 검색에는 인터넷이 필요해요. 지도를 길게 눌러 위치를 지정하세요':'위치를 찾지 못했어요. 주소를 넣거나 지도를 길게 눌러 지정하세요');
 }
 async function quickAdd(){
@@ -409,7 +458,7 @@ function renderChecks(){
   $('#ckList').innerHTML=ckGroups().map(g=>{
     const items=D.checklist.filter(c=>ckGroupOf(c)===g.id),n=items.filter(c=>c.done).length,open=ckOpen===g.id;
     return `<div class="cg"><button class="cgh ${open?'on':''}" data-g="${g.id}"><span>${open?'▾':'▸'} ${esc(g.name)}</span><small>${n}/${items.length}</small></button>`+
-      (open?`<div class="cgb">`+items.map(c=>`<div class="ck ${c.done?'done':''}"><input type="checkbox" data-c="${c.id}" ${c.done?'checked':''}><span>${esc(c.text)}${c.due?` <small style="color:#0ea5e9;white-space:nowrap">📅${c.due.slice(5).replace("-","/")}</small>`:""}</span><button class="sm" data-cd="${c.id}">✕</button></div>`).join('')+
+      (open?`<div class="cgb">`+items.map(c=>`<div class="ck ${c.done?'done':''}"><input type="checkbox" data-c="${c.id}" ${c.done?'checked':''}><span>${esc(c.text)}${c.due?` <small style="color:#0ea5e9;white-space:nowrap">${c.due.slice(5).replace("-","/")}</small>`:""}</span><button class="sm" data-cd="${c.id}">✕</button></div>`).join('')+
         `<div class="add"><input data-ai="${g.id}" placeholder="Add to ${esc(g.name)}"><button class="p" data-add="${g.id}">+</button></div></div>`:'')+`</div>`}).join('');
   const n=D.checklist.filter(c=>c.done).length;$('#prog').textContent=D.checklist.length?`${n}/${D.checklist.length}`:'';
 }
@@ -435,8 +484,8 @@ function renderPlaces(){
   renderTabs();
   $('#plList').innerHTML=D.days.filter(d=>!dayFilter||d.id===dayFilter).map(d=>{
     const ps=D.places.filter(p=>p.day===d.id);
-    return `<div class="dayh"><span class="dot" style="background:${d.color}"></span><span style="flex:1">${esc(d.name)}</span><button class="sm" data-dr="${d.id}">이름</button></div><textarea class="dmemo" data-dm="${d.id}" rows="2" placeholder="⭐ 오늘의 추천: 오늘은 ○○ 먹는 날 · ○○ 꼭 보기로 함">${esc(d.memo||"")}</textarea>`+
-    ps.map((p,i)=>`<div class="pl ${p.id===sel?'sel':''}" data-pid="${p.id}"><span class="n" style="background:#fff;border:2px solid ${muted(d.color)}">${iconOf(p)}</span>
+    return `<div class="dayh"><span class="dot" style="background:${d.color}"></span><span style="flex:1">${esc(d.name)}</span><button class="sm" data-dr="${d.id}">이름</button></div><textarea class="dmemo" data-dm="${d.id}" rows="2" placeholder="오늘의 추천: 오늘은 ○○ 먹는 날 · ○○ 꼭 보기로 함">${esc(d.memo||"")}</textarea>`+
+    ps.map((p,i)=>`<div class="pl ${p.id===sel?'sel':''}" data-pid="${p.id}"><span class="n" style="background:#fff;border:2px solid ${muted(d.color)}">${pinIcon(p,16)}</span>
       <div class="t" data-open="${p.id}"><b>${i+1}. ${esc(p.name||'(이름없음)')}${hasLL(p)?'':' <small>(핀 없음)</small>'}</b><small>${esc(p.time||'')} ${esc(p.addr||'')}</small></div>
       <button class="sm" data-mv="${p.id}" data-dir="-1">▲</button><button class="sm" data-mv="${p.id}" data-dir="1">▼</button></div>${candP(p)}`).join('')||'<small style="color:#64748b">장소 없음</small>';
   }).join('');
@@ -456,7 +505,7 @@ function renderLinks(){
   });
   $('#lkList').innerHTML=h;
 }
-function renderAll(fit){$('#title').value=D.title;$('#notice').value=D.notice||'';renderChecks();renderPlaces();renderLinks();drawMap(fit)}
+function renderAll(fit){applyTheme();$('#title').value=D.title;$('#notice').value=D.notice||'';renderChecks();renderPlaces();renderLinks();drawMap(fit)}
 
 function newPlace(lat,lng){const p={id:uid(),day:(place(sel)||{}).day||D.days[0].id,name:'새 장소',lat:lat??'',lng:lng??'',time:'',addr:'',note:'',links:[]};D.places.push(p);save();sel=p.id;renderAll(false);return p}
 function askLink(target){
@@ -477,7 +526,7 @@ function renderNote(){
   const p=curNote&&place(curNote);if(!p)return;
   $('#nDay').textContent=day(p.day).name;
   $('#nName').value=p.name;$('#nTime').value=p.time;$('#nAddr').value=p.addr;$('#nLat').value=p.lat;$('#nLng').value=p.lng;$('#nMemo').value=p.note;
-  $('#nIcon').innerHTML=ICONS.map(i=>`<option value="${i[0]}" ${i[0]===iconOf(p)?'selected':''}>${i[0]} ${i[1]}</option>`).join('');
+  $('#nIcon').innerHTML=ICONS.map(i=>`<option value="${i[0]}" ${i[0]===iconOf(p)?'selected':''}>${i[1]}</option>`).join('');
   $('#nDaySel').innerHTML=D.days.map(d=>`<option value="${d.id}" ${d.id===p.day?'selected':''}>${esc(d.name)}</option>`).join('');
   $('#nLinks').innerHTML=p.links.map((l,i)=>`<div class="lk"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a><button class="sm" data-nld="${i}">✕</button></div>`).join('');
 }
@@ -535,9 +584,9 @@ async function encode(){const raw=new TextEncoder().encode(JSON.stringify(D));
 async function decode(s){const u=unb64(s.slice(1));const raw=s[0]==='z'?await pipe(u,DecompressionStream):u;return JSON.parse(new TextDecoder().decode(raw))}
 $('#bShare').onclick=async()=>{
   const code=await encode(),url=location.href.split('#')[0]+'#d='+code;
-  openDlg(`<h3>🔗 링크로 공유</h3><div style="background:#f0f9ff;border-radius:10px;padding:10px;margin:6px 0"><b>① 짧은 링크</b> <small style="color:#64748b">— 사이트에 게시된 일정 그대로 (제가 올린 버전)</small><input id="sShort" readonly value="${esc(location.href.split("#")[0].split("?")[0])}" style="margin:6px 0"><button id="sShortCopy" class="p">짧은 링크 복사</button></div><b>② 내가 수정한 내용까지 보내기</b> <small style="color:#64748b">(긴 링크)</small><p style="color:#64748b;margin:4px 0">친구가 이 링크를 열면 현재 여행 데이터의 사본을 가져올 수 있어요. (실시간 동시 편집은 아님)</p>
+  openDlg(`<h3>링크로 공유</h3><div style="background:#f0f9ff;border-radius:10px;padding:10px;margin:6px 0"><b>① 짧은 링크</b> <small style="color:#64748b">— 사이트에 게시된 일정 그대로 (제가 올린 버전)</small><input id="sShort" readonly value="${esc(location.href.split("#")[0].split("?")[0])}" style="margin:6px 0"><button id="sShortCopy" class="p">짧은 링크 복사</button></div><b>② 내가 수정한 내용까지 보내기</b> <small style="color:#64748b">(긴 링크)</small><p style="color:#64748b;margin:4px 0">친구가 이 링크를 열면 현재 여행 데이터의 사본을 가져올 수 있어요. (실시간 동시 편집은 아님)</p>
   <textarea id="sUrl" readonly>${esc(url)}</textarea>
-  ${url.length>8000?'<p style="color:#b91c1c">⚠ 링크가 매우 깁니다('+url.length+'자). 일부 메신저에서 잘릴 수 있어요. 이 경우 💾 백업 파일로 보내세요.</p>':''}
+  ${url.length>8000?'<p style="color:#b91c1c">링크가 매우 깁니다('+url.length+'자). 일부 메신저에서 잘릴 수 있어요. 이 경우 백업 파일로 보내세요.</p>':''}
   <p style="color:#64748b;font-size:13px">※ 링크는 이 HTML 파일이 웹(https)에 올라가 있어야 친구가 열 수 있어요. 파일 경로로는 친구 기기에서 열리지 않습니다.</p>
   <div class="row"><button id="sCopy" class="p">복사</button>${navigator.share?'<button id="sShare">공유…</button>':''}<button id="sX">닫기</button></div>`);
   $('#sX').onclick=closeDlg;$('#sShortCopy').onclick=async()=>{const v=$('#sShort').value;try{await navigator.clipboard.writeText(v)}catch(e){$('#sShort').select();document.execCommand('copy')}toast('짧은 링크 복사됨')};
@@ -578,7 +627,7 @@ const generalNotice=()=>(D.notice||'').split(/\n\n■ (?:조식·마사지|식�
 function pdfPlace(p,i,color){
   const cands=(p.cand||[]).map(c=>{const ls=D.links.filter(l=>l.day===p.day&&l.cat===c);return ls.length?`<div class="cd">${esc(c)} 후보: ${ls.map(l=>esc(l.label)).join(' / ')}</div>`:''}).join('');
   const sub=(p.note||'').split('\n').filter(l=>l&&!l.startsWith('※'))[0]||p.addr||'';
-  return `<div class="pit"><span class="c" style="background:#fff;border:2px solid ${muted(color)}">${iconOf(p)}</span><div><b>${i+1}. ${esc(p.name)}</b> <small>${esc(p.time||'')}</small>${sub?`<br><small>${esc(sub.slice(0,70))}</small>`:''}${cands}</div></div>`;
+  return `<div class="pit"><span class="c" style="background:#fff;border:2px solid ${muted(color)}">${pinIcon(p,14)}</span><div><b>${i+1}. ${esc(p.name)}</b> <small>${esc(p.time||'')}</small>${sub?`<br><small>${esc(sub.slice(0,70))}</small>`:''}${cands}</div></div>`;
 }
 function pdfPage(pg,i){
   const days=pg.id?D.days.filter(d=>d.id===pg.id):D.days;
@@ -587,15 +636,15 @@ function pdfPage(pg,i){
   let right='';
   if(pg.id){
     const d=days[0],ps=D.places.filter(p=>p.day===d.id);
-    right=`<div class="bx tip"><h4>⭐ 오늘의 추천</h4><div class="t ${d.memo?'':'ph'}">${d.memo?esc(d.memo):'오늘은 (        ) 먹는 날\n(        ) 꼭 보기로 함'}</div></div>
-      <div class="bx"><h4>📍 장소</h4>${ps.map((p,k)=>pdfPlace(p,k,d.color)).join('')||'<small>장소 없음</small>'}</div>`;
+    right=`<div class="bx tip"><h4>오늘의 추천</h4><div class="t ${d.memo?'':'ph'}">${d.memo?esc(d.memo):'오늘은 (        ) 먹는 날\n(        ) 꼭 보기로 함'}</div></div>
+      <div class="bx"><h4>장소</h4>${ps.map((p,k)=>pdfPlace(p,k,d.color)).join('')||'<small>장소 없음</small>'}</div>`;
   }else{
     right=days.map(d=>{const ps=D.places.filter(p=>p.day===d.id);
-      return `<div class="bx"><h4 style="color:${d.color}">● ${esc(d.name)}</h4>${d.memo?`<div style="margin-bottom:3px">⭐ ${esc(d.memo)}</div>`:''}<small>${ps.map(p=>iconOf(p)+esc(p.name)).join(' → ')}</small></div>`}).join('');
+      return `<div class="bx"><h4 style="color:${d.color}">● ${esc(d.name)}</h4>${d.memo?`<div style="margin-bottom:3px">${esc(d.memo)}</div>`:''}<small>${ps.map(p=>esc(p.name)).join(' → ')}</small></div>`}).join('');
   }
-  return `<section class="pg"><div class="hd" style="background:${pg.color||'#38bdf8'}"><span>🧭 ${esc(D.title)}</span><span>${esc(pg.name)}</span></div>
+  return `<section class="pg"><div class="hd" style="background:${pg.color||'#38bdf8'}"><span>${esc(D.title)}</span><span>${esc(pg.name)}</span></div>
     <div class="pmap" id="pm${i}"></div>
-    <div class="cols"><div><div class="bx"><h4>✅ 체크리스트</h4>${ck}</div><div class="bx"><h4>📌 Notice</h4><div class="pre">${esc(generalNotice())}</div></div></div><div>${right}</div></div></section>`;
+    <div class="cols"><div><div class="bx"><h4>체크리스트</h4>${ck}</div><div class="bx"><h4>Notice</h4><div class="pre">${esc(generalNotice())}</div></div></div><div>${right}</div></div></section>`;
 }
 function pdfMap(pg,i){
   const m=L.map('pm'+i,{preferCanvas:true,zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([36,128],5);
@@ -603,7 +652,7 @@ function pdfMap(pg,i){
   (pg.id?D.days.filter(d=>d.id===pg.id):D.days).forEach(d=>{
     const ps=D.places.filter(p=>p.day===d.id&&hasLL(p));
     if(ps.length>1)L.polyline(ps.map(p=>[+p.lat,+p.lng]),{color:d.color,weight:4,opacity:.85}).addTo(m);
-    ps.forEach(p=>{L.marker([+p.lat,+p.lng],{icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="pin" style="border-color:${muted(d.color)}">${iconOf(p)}</div>`})}).addTo(m);pts.push([+p.lat,+p.lng])});
+    ps.forEach(p=>{L.marker([+p.lat,+p.lng],{icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="pin" style="border-color:${muted(d.color)}">${pinIcon(p)}</div>`})}).addTo(m);pts.push([+p.lat,+p.lng])});
   });
   if(pts.length){
     let use=pts;
@@ -617,9 +666,9 @@ const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('sc
 let pdfBlob=null;
 function pdfFile(){return new File([pdfBlob],(D.title||'여행루트')+'.pdf',{type:'application/pdf'})}
 function showPdfDlg(n){
-  openDlg(`<h3>📓 굿노트용 PDF가 준비됐어요 (${n}페이지)</h3>
+  openDlg(`<h3>굿노트용 PDF가 준비됐어요 (${n}페이지)</h3>
   <p style="color:#64748b;margin:4px 0">아래 버튼을 누르면 공유 창이 열려요. 앱 목록에서 <b>GoodNotes</b>를 고르면 노트로 가져옵니다. (안 보이면 “더보기”나 “Copy to GoodNotes”)</p>
-  <div class="row"><button id="gShare" class="p">📓 굿노트로 열기</button><button id="gSave">💾 PDF 파일로 저장</button></div>
+  <div class="row"><button id="gShare" class="p">굿노트로 열기</button><button id="gSave">PDF 파일로 저장</button></div>
   <button id="gX" style="margin-top:8px">닫기</button>`);
   $('#gX').onclick=closeDlg;
   $('#gShare').onclick=async()=>{
@@ -635,7 +684,7 @@ function showPdfDlg(n){
 $('#bPdf').onclick=async()=>{
   if(typeof L==='undefined')return toast('지도를 불러오지 못해 만들 수 없어요');
   cleanPrint();
-  openDlg('<h3>📓 굿노트용 PDF 만드는 중…</h3><p id="pgs" style="color:#64748b">지도를 불러오는 중이에요. 잠시만 기다려 주세요.</p>');
+  openDlg('<h3>굿노트용 PDF 만드는 중…</h3><p id="pgs" style="color:#64748b">지도를 불러오는 중이에요. 잠시만 기다려 주세요.</p>');
   try{
     if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
     if(!(window.jspdf&&window.jspdf.jsPDF))await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
@@ -779,7 +828,7 @@ function setView(v){
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 /* ---------- 티켓 (지갑) : 이 기기 IndexedDB에만 저장 ---------- */
-const TK_KINDS=[['flight','✈️','항공','#7dd3fc'],['hotel','🏨','숙소','#c4b5fd'],['transit','🚇','교통','#6ee7b7'],['entry','🎟️','입장·관광','#fde68a'],['food','🍽️','식당·예약','#fda4af'],['etc','🎫','기타','#cbd5e1']];
+const TK_KINDS=[['flight','plane','항공','#7dd3fc'],['hotel','bed','숙소','#c4b5fd'],['transit','train','교통','#6ee7b7'],['entry','ticket','입장·관광','#fde68a'],['food','tools-kitchen-2','식당·예약','#fda4af'],['etc','map-pin','기타','#cbd5e1']];
 const tkKind=k=>TK_KINDS.find(x=>x[0]===k)||TK_KINDS[5];
 const TDB={
   open(){return new Promise((res,rej)=>{const r=indexedDB.open('travelRouteTickets',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
@@ -800,19 +849,19 @@ async function renderTickets(){
   tkUrls.forEach(u=>URL.revokeObjectURL(u));tkUrls=[];
   let list=[];try{list=await TDB.all()}catch(e){$('#tkList').innerHTML='<div class="empty">이 브라우저에서는 티켓 저장소를 쓸 수 없어요 (비공개 탐색 모드일 수 있어요)</div>';return}
   list.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.created||0)-(b.created||0));
-  if(!list.length){$('#tkList').innerHTML='<div class="empty">🎫<br>아직 티켓이 없어요.<br>오른쪽 위 <b>＋ 티켓 추가</b>로 항공권·숙소 예약·입장권 스캔본(사진·PDF)을 넣어 보세요.<br><small>이 기기 브라우저에만 저장되고, 공개 사이트와 공유 링크에는 올라가지 않아요.</small></div>';return}
+  if(!list.length){$('#tkList').innerHTML='<div class="empty"><br>아직 티켓이 없어요.<br>오른쪽 위 <b>＋ 티켓 추가</b>로 항공권·숙소 예약·입장권 스캔본(사진·PDF)을 넣어 보세요.<br><small>이 기기 브라우저에만 저장되고, 공개 사이트와 공유 링크에는 올라가지 않아요.</small></div>';return}
   $('#tkList').innerHTML=list.map(t=>{
     const k=tkKind(t.kind);let th='';
     if(t.blob&&/^image\//.test(t.mime)){const u=URL.createObjectURL(t.blob);tkUrls.push(u);th='<div class="th" style="background-image:url('+u+')"></div>'}
-    else th='<div class="th" style="display:flex;align-items:center;justify-content:center;font-size:38px">'+(/pdf/.test(t.mime||'')?'📄':k[1])+'</div>';
-    return '<div class="tkc" data-tk="'+t.id+'" style="background:#e0f2fe"><div class="k"><small>'+k[1]+' '+esc(k[2])+'</small><b>'+esc(t.title||'(이름 없음)')+'</b><small>'+esc(t.date||'')+'</small>'+(t.note?'<small>'+esc(t.note.slice(0,60))+'</small>':'')+'</div>'+th+'</div>'}).join('');
+    else th='<div class="th" style="display:flex;align-items:center;justify-content:center;color:var(--icon,#475569)">'+svgIcon(k[1],42)+'</div>';
+    return '<div class="tkc" data-tk="'+t.id+'" style="background:#e0f2fe"><div class="k"><small style="display:flex;gap:5px;align-items:center">'+svgIcon(k[1],14)+esc(k[2])+'</small><b>'+esc(t.title||'(이름 없음)')+'</b><small>'+esc(t.date||'')+'</small>'+(t.note?'<small>'+esc(t.note.slice(0,60))+'</small>':'')+'</div>'+th+'</div>'}).join('');
 }
 function tkForm(t){
   const isNew=!t;t=t||{id:uid(),title:'',kind:'etc',date:'',note:'',created:Date.now()};
   openDlg('<h3>'+(isNew?'티켓 추가':'티켓 수정')+'</h3>'+
     '<label style="font-size:13px;color:#64748b">스캔본 / 사진 / PDF '+(isNew?'':'(바꿀 때만 선택)')+'</label><input type="file" id="tF" accept="image/*,application/pdf">'+
     '<label style="font-size:13px;color:#64748b">이름</label><input id="tT" value="'+esc(t.title)+'" placeholder="예: 출발→도착 항공권">'+
-    '<div class="row"><div><label style="font-size:13px;color:#64748b">종류</label><select id="tK">'+TK_KINDS.map(k=>'<option value="'+k[0]+'" '+(k[0]===t.kind?'selected':'')+'>'+k[1]+' '+k[2]+'</option>').join('')+'</select></div><div><label style="font-size:13px;color:#64748b">날짜</label><input type="date" id="tD" value="'+esc(t.date||'')+'"></div></div>'+
+    '<div class="row"><div><label style="font-size:13px;color:#64748b">종류</label><select id="tK">'+TK_KINDS.map(k=>'<option value="'+k[0]+'" '+(k[0]===t.kind?'selected':'')+'>'+k[2]+'</option>').join('')+'</select></div><div><label style="font-size:13px;color:#64748b">날짜</label><input type="date" id="tD" value="'+esc(t.date||'')+'"></div></div>'+
     '<label style="font-size:13px;color:#64748b">메모 (좌석·예약번호 등)</label><input id="tN" value="'+esc(t.note||'')+'">'+
     '<div class="row"><button id="tX">취소</button><button id="tOk" class="p">저장</button></div>');
   $('#tX').onclick=closeDlg;
@@ -830,8 +879,8 @@ async function tkDetail(id){
   const t=(await TDB.all()).find(x=>x.id===id);if(!t)return;
   const k=tkKind(t.kind),u=t.blob?URL.createObjectURL(t.blob):'';tkUrls.push(u);
   const media=!u?'':/^image\//.test(t.mime)?'<img class="tkimg" src="'+u+'" alt="">':'<iframe class="tkpdf" src="'+u+'"></iframe><p><a href="'+u+'" target="_blank" rel="noopener">PDF 새 창으로 열기</a></p>';
-  openDlg('<h3>'+k[1]+' '+esc(t.title)+'</h3><p style="color:#64748b;margin:2px 0 8px">'+esc(k[2])+(t.date?' · '+esc(t.date):'')+(t.note?' · '+esc(t.note):'')+'</p>'+media+
-    '<div class="row"><button id="dDel">🗑 삭제</button><button id="dEd">✏️ 수정</button><button id="dX" class="p">닫기</button></div>');
+  openDlg('<h3 style="display:flex;gap:8px;align-items:center">'+svgIcon(k[1],20)+esc(t.title)+'</h3><p style="color:#64748b;margin:2px 0 8px">'+esc(k[2])+(t.date?' · '+esc(t.date):'')+(t.note?' · '+esc(t.note):'')+'</p>'+media+
+    '<div class="row"><button id="dDel">삭제</button><button id="dEd">✏수정</button><button id="dX" class="p">닫기</button></div>');
   $('#dX').onclick=closeDlg;
   $('#dEd').onclick=()=>tkForm(t);
   $('#dDel').onclick=async()=>{if(confirm('이 티켓을 삭제할까요? (이 기기에서 지워져요)')){await TDB.del(id);closeDlg();renderTickets()}};
@@ -851,6 +900,31 @@ $('#tkResF').onchange=async e=>{
     for(const o of j.tickets||[]){const t=Object.assign({},o);if(o.data){t.blob=await (await fetch(o.data)).blob()}delete t.data;if(!t.id)t.id=uid();await TDB.put(t);n++}
     renderTickets();toast(n+'개 복원했어요')}catch(x){toast('올바른 백업 파일이 아니에요')}
   e.target.value='';
+};
+
+/* ---------- 구글 My Maps로 핀 내보내기 (KML) ---------- */
+function kmlColor(hex){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||'');return m?'ff'+m[3]+m[2]+m[1]:'ff888888'}
+function buildKml(){
+  const desc=p=>[p.time,p.addr].filter(Boolean).join(' · ')+((p.note||'').split('\n').filter(l=>l&&!l.startsWith('※')).map(l=>'\n'+l).join(''));
+  const folders=D.days.map(d=>{
+    const ps=D.places.filter(p=>p.day===d.id&&hasLL(p));if(!ps.length)return '';
+    const c=kmlColor(d.color);
+    return '<Folder><name>'+esc(d.name)+'</name>'+
+      ps.map((p,i)=>'<Placemark><name>'+esc((i+1)+'. '+p.name)+'</name><description>'+esc(desc(p))+'</description><Style><IconStyle><color>'+c+'</color></IconStyle></Style><Point><coordinates>'+(+p.lng)+','+(+p.lat)+',0</coordinates></Point></Placemark>').join('')+
+      (ps.length>1?'<Placemark><name>'+esc(d.name+' 루트')+'</name><Style><LineStyle><color>'+c+'</color><width>4</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>'+ps.map(p=>(+p.lng)+','+(+p.lat)+',0').join(' ')+'</coordinates></LineString></Placemark>':'')+
+      '</Folder>';
+  }).join('');
+  return '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+esc(D.title)+'</name>'+folders+'</Document></kml>';
+}
+$('#mKml').onclick=()=>{
+  const n=D.places.filter(hasLL).length;
+  if(!n)return toast('핀이 있는 장소가 없어요');
+  openDlg('<h3>ALL PINS TO GOOGLE MY MAPS</h3><p style="color:#64748b;margin:4px 0 8px">구글 지도에는 API 키 없이 여러 핀을 바로 띄울 수 없어서, 핀 '+n+'개를 파일로 내보내 구글 <b>My Maps</b>로 가져오는 방식이에요. 일차별 레이어와 루트선이 같이 들어가요.</p><ol style="margin:0 0 10px 18px;line-height:1.7"><li>아래 <b>KML 파일 받기</b></li><li><b>My Maps 열기</b> → 새 지도 만들기 → <b>가져오기</b> → 받은 파일 선택</li><li>구글 지도 앱의 “저장됨 → 지도”에서 My Maps 지도를 열면 핀이 보여요</li></ol><div class="row"><button id="kDl" class="p">KML 파일 받기</button><button id="kOpen">My Maps 열기</button></div><button id="kX">닫기</button>');
+  $('#kX').onclick=closeDlg;
+  $('#kOpen').onclick=()=>window.open('https://www.google.com/maps/d/u/0/','_blank','noopener');
+  $('#kDl').onclick=()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildKml()],{type:'application/vnd.google-earth.kml+xml'}));a.download=(D.title||'여행루트')+'.kml';document.body.appendChild(a);a.click();a.remove();toast('KML 파일을 받았어요');
+  };
 };
 
 /* ---------- 시작 ---------- */

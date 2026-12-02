@@ -92,6 +92,18 @@ body.cal #cal{display:flex}
 .cbar{font-size:11px;color:#fff;border-radius:6px;padding:2px 4px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 #cal .side{border-left:1px solid #e2e8f0;background:#fff;overflow:auto;padding:8px}
 #cSide .cchip{white-space:normal;margin:4px 0;font-size:12.5px;padding:5px 6px}
+#cal .hd button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#cTable{display:none;flex:1;overflow:auto;padding:10px 14px}
+body.ctab #cal .wrap,body.ctab #cal .nav{display:none}
+body.ctab #cTable{display:block}
+#cTable table{border-collapse:collapse;width:100%;background:#fff}
+#cTable th{position:sticky;top:0;background:#e0f2fe;text-align:left;padding:6px 8px;font-size:13px;border:1px solid #bae6fd}
+#cTable td{border:1px solid #e2e8f0;padding:0}
+#cTable td input[type=text],#cTable td select{border:0;border-radius:0;background:transparent;width:100%;padding:8px;min-height:38px}
+#cTable td input:focus,#cTable td select:focus{outline:2px solid var(--ac);outline-offset:-2px;background:#f0f9ff}
+#cTable td input.bad{background:#fee2e2}
+#cTable tr.done .t{text-decoration:line-through;opacity:.55}
+#cTable td.c{text-align:center;width:44px}
 /* 공유/모달 */
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4000;display:none;align-items:center;justify-content:center}
 #dlg.on{display:flex}#dlg .box{background:#fff;border-radius:14px;padding:18px;width:min(560px,92vw);max-height:86vh;overflow:auto}
@@ -176,8 +188,9 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
 </div>
 
 <div id="cal">
-  <div class="hd"><button id="cBack">← 닫기</button><button id="cPrev" class="sm">◀</button><b id="cTitle" style="min-width:110px;text-align:center"></b><button id="cNext" class="sm">▶</button><button id="cToday" class="sm">오늘</button><span style="flex:1"></span><small style="color:#0c4a6e">할 일을 누르면 날짜·내용 수정, 빈 날짜를 누르면 추가</small></div>
+  <div class="hd"><button id="cBack">← 닫기</button><button id="cvCal" class="sm on">📅 달력</button><button id="cvTab" class="sm">📋 표</button><button id="cPrev" class="sm nav">◀</button><b id="cTitle" class="nav" style="min-width:110px;text-align:center"></b><button id="cNext" class="sm nav">▶</button><button id="cToday" class="sm nav">오늘</button><span style="flex:1"></span><small id="cHint" style="color:#0c4a6e">할 일을 누르면 날짜·내용 수정, 빈 날짜를 누르면 추가</small></div>
   <div class="wrap"><div class="cl"><div class="cwk" id="cWk"></div><div class="cgrid" id="cGrid"></div></div><div class="side"><h4 style="margin:0 0 6px">📌 날짜 미정</h4><div id="cSide"></div></div></div>
+  <div id="cTable"></div>
 </div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="toast"></div>
@@ -644,7 +657,7 @@ function editItem(c,dateForNew){
     save();closeDlg();renderCal();renderChecks();
   };
 }
-$('#bCal').onclick=()=>{calInit();document.body.classList.add('cal');renderCal()};
+$('#bCal').onclick=()=>{calInit();document.body.classList.add('cal');calView(false)};
 $('#cBack').onclick=()=>document.body.classList.remove('cal');
 $('#cPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
 $('#cNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCal()};
@@ -658,6 +671,59 @@ $('#cal').onclick=e=>{
   if(cc)editItem(null,cc.dataset.date);
 };
 
+/* ---------- 표(엑셀처럼) 입력 ---------- */
+function parseDate(s){
+  s=(s||'').trim();if(!s)return '';
+  const y0=((D.days[0]&&D.days[0].date)||'2026').slice(0,4);let Y,M,Dd,m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+  if(m){Y=m[1];M=+m[2];Dd=+m[3]}else{m=s.match(/^(\d{1,2})[-\/.](\d{1,2})$/)||s.match(/^(\d{2})(\d{2})$/);if(!m)return null;Y=y0;M=+m[1];Dd=+m[2]}
+  if(M<1||M>12||Dd<1||Dd>31)return null;return Y+'-'+pad2(M)+'-'+pad2(Dd);
+}
+function renderTable(focusId){
+  const rows=D.checklist.slice().sort((a,b)=>(dateOfItem(a)||'9999').localeCompare(dateOfItem(b)||'9999'));
+  const opts=ckGroups();
+  $('#cTable').innerHTML='<table><tr><th>✓</th><th style="width:130px">날짜</th><th style="width:110px">구분</th><th>할 일</th><th style="width:44px"></th></tr>'+
+    rows.map(c=>'<tr data-id="'+c.id+'" class="'+(c.done?'done':'')+'"><td class="c"><input type="checkbox" class="k" style="width:20px;height:20px" '+(c.done?'checked':'')+'></td>'+
+    '<td><input type="text" class="d" placeholder="12/05" value="'+esc(dateOfItem(c))+'"></td>'+
+    '<td><select class="g">'+opts.map(g=>'<option value="'+g.id+'" '+(ckGroupOf(c)===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></td>'+
+    '<td><input type="text" class="t" value="'+esc(c.text)+'"></td><td class="c"><button class="sm x" tabindex="-1">✕</button></td></tr>').join('')+
+    '</table><div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button id="tAdd" class="p">＋ 행 추가</button><button id="tSort">날짜순 정렬</button><small style="color:#64748b">Tab: 다음 칸 · Enter: 아래 행(마지막이면 새 행) · 날짜는 12/5, 1205, 2026-12-05 모두 가능</small></div>';
+  if(focusId){const t=document.querySelector('#cTable tr[data-id="'+focusId+'"] .t');t&&t.focus()}
+}
+function addRow(after){
+  const c={id:uid(),text:'',done:false,group:after?ckGroupOf(after):'pre',due:after?(after.due||''):''};
+  D.checklist.push(c);save();renderTable(c.id);
+}
+$('#cTable').addEventListener('input',e=>{
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;const c=D.checklist.find(x=>x.id===tr.dataset.id);if(!c)return;
+  if(e.target.classList.contains('t')){c.text=e.target.value;save()}
+});
+$('#cTable').addEventListener('change',e=>{
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;const c=D.checklist.find(x=>x.id===tr.dataset.id);if(!c)return;
+  const t=e.target;
+  if(t.classList.contains('k')){c.done=t.checked;tr.classList.toggle('done',c.done);save()}
+  else if(t.classList.contains('g')){c.group=t.value;save()}
+  else if(t.classList.contains('d')){const v=parseDate(t.value);if(v===null){t.classList.add('bad');toast('날짜 형식: 12/5 또는 2026-12-05')}else{t.classList.remove('bad');c.due=v;t.value=v||(dateOfItem(c)||'');save()}}
+});
+$('#cTable').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.classList.contains('t'))return;
+  e.preventDefault();
+  const tr=e.target.closest('tr[data-id]'),next=tr.nextElementSibling;
+  if(next&&next.dataset.id)next.querySelector('.t').focus();
+  else addRow(D.checklist.find(x=>x.id===tr.dataset.id));
+});
+$('#cTable').addEventListener('click',e=>{
+  if(e.target.id==='tAdd'){const rows=D.checklist;addRow(rows[rows.length-1]);return}
+  if(e.target.id==='tSort'){renderTable();return}
+  if(e.target.classList.contains('x')){const tr=e.target.closest('tr[data-id]');D.checklist=D.checklist.filter(x=>x.id!==tr.dataset.id);save();tr.remove()}
+});
+function calView(tab){
+  document.body.classList.toggle('ctab',tab);
+  $('#cvTab').classList.toggle('on',tab);$('#cvCal').classList.toggle('on',!tab);
+  $('#cHint').style.display=tab?'none':'';
+  if(tab)renderTable();else renderCal();
+  renderChecks();
+}
+$('#cvTab').onclick=()=>calView(true);$('#cvCal').onclick=()=>calView(false);
 /* ---------- 시작 ---------- */
 load();
 if(typeof L!=="undefined")initMap();else{map={invalidateSize(){},panTo(){}};layer={clearLayers(){}};}

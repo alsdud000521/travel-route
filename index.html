@@ -624,6 +624,7 @@ $('#bPdf').onclick=async()=>{
 /* ---------- 캘린더 ---------- */
 const pad2=n=>String(n).padStart(2,'0'),ymd=(y,m,d)=>y+'-'+pad2(m+1)+'-'+pad2(d);
 const dateOfItem=c=>c.due||((D.days.find(d=>d.id===c.group)||{}).date)||'';
+const autoGroup=date=>{const d=D.days.find(x=>x.date&&x.date===date);return d?d.id:'pre'};   // 여행 중 날짜면 그 일차, 아니면 출발 전
 let calY=2026,calM=11;
 function calInit(){
   const ds=D.checklist.map(c=>c.due).concat(D.days.map(d=>d.date)).filter(Boolean).sort();
@@ -649,15 +650,16 @@ function renderCal(){
   $('#cSide').innerHTML=un.length?un.map(c=>'<div class="cchip '+(c.done?'done':'')+'" data-ci="'+c.id+'">'+esc(c.text)+'</div>').join(''):'<small style="color:#64748b">모든 항목에 날짜가 있어요</small>';
 }
 function editItem(c,dateForNew){
-  const isNew=!c;c=c||{id:uid(),text:'',done:false,group:'pre',due:dateForNew||''};
+  const isNew=!c;c=c||{id:uid(),text:'',done:false,group:autoGroup(dateForNew),due:dateForNew||''};
   openDlg('<h3>'+(isNew?'할 일 추가':'할 일 수정')+'</h3><input id="cT" placeholder="할 일" value="'+esc(c.text)+'"><label style="font-size:13px;color:#64748b">날짜 (비우면 날짜 미정)</label><input type="date" id="cD" value="'+esc(c.due||'')+'"><label style="font-size:13px;color:#64748b">구분</label><select id="cG">'+ckGroups().map(g=>'<option value="'+g.id+'" '+(ckGroupOf(c)===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="cC" style="width:22px;height:22px" '+(c.done?'checked':'')+'> 완료</label><div class="row">'+(isNew?'':'<button id="cDel">삭제</button>')+'<button id="cX">취소</button><button id="cOk" class="p">저장</button></div>');
   $('#cX').onclick=closeDlg;
+  $('#cD').onchange=()=>{const v=$('#cD').value;if(v)$('#cG').value=autoGroup(v)};   // 날짜를 바꾸면 구분도 자동
   if(!isNew)$('#cDel').onclick=()=>{D.checklist=D.checklist.filter(x=>x.id!==c.id);save();closeDlg();renderCal();renderChecks()};
   $('#cOk').onclick=()=>{
     const t=$('#cT').value.trim();if(!t)return toast('내용을 입력하세요');
     c.text=t;c.due=$('#cD').value||'';c.group=$('#cG').value;c.done=$('#cC').checked;
     if(isNew)D.checklist.push(c);
-    save();closeDlg();renderCal();renderChecks();
+    ckOpen=ckGroupOf(c);save();closeDlg();renderCal();renderChecks();
   };
 }
 $('#cPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
@@ -703,7 +705,7 @@ $('#cTable').addEventListener('change',e=>{
   const t=e.target;
   if(t.classList.contains('k')){c.done=t.checked;tr.classList.toggle('done',c.done);save()}
   else if(t.classList.contains('g')){c.group=t.value;save()}
-  else if(t.classList.contains('d')){const v=parseDate(t.value);if(v===null){t.classList.add('bad');toast('날짜 형식: 12/5 또는 2026-12-05')}else{t.classList.remove('bad');c.due=v;t.value=v||(dateOfItem(c)||'');save()}}
+  else if(t.classList.contains('d')){const v=parseDate(t.value);if(v===null){t.classList.add('bad');toast('날짜 형식: 12/5 또는 2026-12-05')}else{t.classList.remove('bad');c.due=v;if(v){c.group=autoGroup(v);const gs=tr.querySelector('.g');if(gs)gs.value=ckGroupOf(c)}t.value=v||(dateOfItem(c)||'');save()}}
 });
 $('#cTable').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||!e.target.classList.contains('t'))return;

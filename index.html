@@ -93,6 +93,7 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
 #print .pg{width:730px;margin:0 auto;page-break-after:always}
 #print .pg:last-child{page-break-after:auto}
 #print .hd{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:12px;color:#fff;margin-bottom:6px;font-weight:700;font-size:15px}
+#print .pin{box-shadow:none!important;transform:none!important}
 #print .pmap{width:730px;height:400px;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e5e7eb}
 #print .cols{display:grid;grid-template-columns:41% 1fr;gap:10px;margin-top:10px;align-items:start}
 #print .bx{border:1.5px solid #e2e8f0;border-radius:12px;padding:7px 9px;margin-bottom:9px}
@@ -517,7 +518,7 @@ function pdfPage(pg,i){
     <div class="cols"><div><div class="bx"><h4>✅ 체크리스트</h4>${ck}</div><div class="bx"><h4>📌 Notice</h4><div class="pre">${esc(generalNotice())}</div></div></div><div>${right}</div></div></section>`;
 }
 function pdfMap(pg,i){
-  const m=L.map('pm'+i,{zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([25.04,121.53],12);
+  const m=L.map('pm'+i,{preferCanvas:true,zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([25.04,121.53],12);
   const tl=L.tileLayer(ESRI_URL,{maxZoom:19,crossOrigin:true}).addTo(m),pts=[];
   (pg.id?D.days.filter(d=>d.id===pg.id):D.days).forEach(d=>{
     const ps=D.places.filter(p=>p.day===d.id&&hasLL(p));

@@ -207,13 +207,22 @@ function initMap(){
   const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
   const bases={};
-  // 기본: OpenFreeMap 'Liberty' (밝고 깔끔한 벡터 지도, 현지+영문 표기). 불러오지 못하면 Esri로 대체
-  if(window.maplibregl&&L.maplibreGL){
-    try{bases['밝은 지도 (OpenFreeMap)']=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; OpenMapTiles, data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'})}catch(e){}
+  // 기본: OpenFreeMap 'Liberty' (밝은 벡터 지도). WebGL이 없거나 불러오지 못하면 자동으로 Esri 지도로 대체
+  const hasGL=(()=>{try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}})();
+  let gl=null;
+  if(window.maplibregl&&L.maplibreGL&&hasGL){
+    try{gl=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; OpenMapTiles, data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'})}catch(e){gl=null}
   }
+  if(gl)bases['밝은 지도 (OpenFreeMap)']=gl;
   bases['영문 병기 지도 (Esri)']=esri;bases['현지 표기 지도 (OSM)']=osm;
-  Object.values(bases)[0].addTo(map);
-  L.control.layers(bases,null,{position:'topright'}).addTo(map);
+  const ctl=L.control.layers(bases,null,{position:'topright'}).addTo(map);
+  if(gl){
+    gl.addTo(map);
+    let ok=false;
+    const toEsri=()=>{if(ok)return;ok=true;try{map.removeLayer(gl);ctl.removeLayer(gl)}catch(e){}esri.addTo(map);toast('밝은 지도를 불러오지 못해 다른 지도로 바꿨어요')};
+    try{const m=gl.getMaplibreMap();m.on('load',()=>{ok=true});m.on('error',()=>{if(!ok)toEsri()})}catch(e){toEsri()}
+    setTimeout(()=>{if(!ok)toEsri()},12000);
+  }else esri.addTo(map);
   const lowZoom=()=>$('#map').classList.toggle('low',map.getZoom()<=12);
   map.on('zoomend',lowZoom);lowZoom();
   layer=L.layerGroup().addTo(map);

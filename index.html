@@ -268,6 +268,7 @@ function load(){
   try{a=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   try{b=JSON.parse(document.getElementById('saved').textContent)}catch(e){}   // HTML 파일에 저장된 데이터
   if(a&&!a.places)a=null;if(b&&!b.places)b=null;
+  try{if(a&&localStorage.getItem(KEY+'-theme')===null){localStorage.setItem(KEY+'-theme',JSON.stringify(Object.assign({},a.theme||{},{days:(a.days||[]).map(d=>d.color)})))}}catch(e){}
   D=(a&&b)?((a.savedAt||0)>=(b.savedAt||0)?a:b):(a||b)||JSON.parse(JSON.stringify(SAMPLE));
 }
 function save(){D.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
@@ -291,25 +292,29 @@ function initMap(){
   // 확대 버튼·더블탭 1번에 2단계씩: 시내 전체(12) → 동네(14) → 골목(16)
   map=L.map('map',{zoomControl:true,zoomDelta:2,zoomSnap:1}).setView([36,128],5);
   // 기본: Esri(현지 표기 + 영문 병기), 대안: OSM(현지 표기). 지도 우측 상단에서 전환
-  const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+  const ES='https://server.arcgisonline.com/ArcGIS/rest/services/';
+  const lightBase=L.tileLayer(ES+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'Tiles &copy; Esri'});
+  const lightRef=L.tileLayer(ES+'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19});
+  const light=L.layerGroup([lightBase,lightRef]);
+  const esri=L.tileLayer(ES+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
-  const bases={};
-  // 기본: OpenFreeMap 'Liberty' (밝은 벡터 지도). WebGL이 없거나 불러오지 못하면 자동으로 Esri 지도로 대체
   const hasGL=(()=>{try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}})();
-  let gl=null;
-  if(window.maplibregl&&L.maplibreGL&&hasGL){
-    try{gl=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron',attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; OpenMapTiles, data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'})}catch(e){gl=null}
-  }
-  if(gl){bases['흰 배경 지도 (OpenFreeMap)']=gl;try{bases['컬러 지도 (OpenFreeMap)']=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; OpenMapTiles, data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'})}catch(e){}}
-  bases['영문 병기 지도 (Esri)']=esri;bases['현지 표기 지도 (OSM)']=osm;
-  const ctl=L.control.layers(bases,null,{position:'topright'}).addTo(map);
-  if(gl){
-    gl.addTo(map);
+  const ofm=s=>L.maplibreGL({style:'https://tiles.openfreemap.org/styles/'+s,attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; OpenMapTiles, data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'});
+  const LIGHT='라이트 · 영문 (Esri)',bases={};
+  bases[LIGHT]=light;
+  let gl1=null,gl2=null;
+  if(window.maplibregl&&L.maplibreGL&&hasGL){try{gl1=ofm('positron');gl2=ofm('liberty');bases['흰 배경 벡터 (OpenFreeMap)']=gl1;bases['컬러 벡터 (OpenFreeMap)']=gl2}catch(e){gl1=gl2=null}}
+  bases['컬러 · 영문 병기 (Esri)']=esri;bases['컬러 · 현지 표기 (OSM)']=osm;
+  L.control.layers(bases,null,{position:'topright'}).addTo(map);
+  let want=LIGHT;try{const s=localStorage.getItem(KEY+'-base');if(s&&bases[s])want=s}catch(e){}
+  const start=bases[want];start.addTo(map);
+  map.on('baselayerchange',e=>{try{localStorage.setItem(KEY+'-base',e.name)}catch(x){}});
+  if(start===gl1||start===gl2){   // 벡터 지도가 안 뜨면 라이트 지도로 자동 대체
     let ok=false;
-    const toEsri=()=>{if(ok)return;ok=true;try{map.removeLayer(gl);ctl.removeLayer(gl)}catch(e){}esri.addTo(map);toast('밝은 지도를 불러오지 못해 다른 지도로 바꿨어요')};
-    try{const m=gl.getMaplibreMap();m.on('load',()=>{ok=true});m.on('error',()=>{if(!ok)toEsri()})}catch(e){toEsri()}
-    setTimeout(()=>{if(!ok)toEsri()},12000);
-  }else esri.addTo(map);
+    const toLight=()=>{if(ok)return;ok=true;try{map.removeLayer(start)}catch(e){}light.addTo(map);toast('벡터 지도를 불러오지 못해 라이트 지도로 바꿨어요')};
+    try{const m=start.getMaplibreMap();m.on('load',()=>{ok=true});m.on('error',()=>{if(!ok)toLight()})}catch(e){toLight()}
+    setTimeout(()=>{if(!ok)toLight()},6000);
+  }
   const lowZoom=()=>$('#map').classList.toggle('low',map.getZoom()<=12);
   map.on('zoomend',lowZoom);lowZoom();
   layer=L.layerGroup().addTo(map);
@@ -366,13 +371,16 @@ const THEME_DEFAULT={app:'#f5f5f5',bar:'#f0f0f0',tabs:'#f0f0f0',ck:'#fcfcfc',nt:
 const THEME_PRESETS={SKY:Object.assign({},THEME_DEFAULT),MONO:{app:'#f5f5f5',bar:'#ffffff',tabs:'#ffffff',ck:'#ffffff',nt:'#ffffff',pl:'#ffffff',lk:'#ffffff',ac:'#111827',icon:'#111827'},MINT:{app:'#f3f7f5',bar:'#ecf5f1',tabs:'#ecf5f1',ck:'#fbfdfc',nt:'#fbfdfc',pl:'#fbfdfc',lk:'#fbfdfc',ac:'#10b981',icon:'#047857'}};
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return 1;const c=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const onColor=h=>lum(h)>.45?'#1f2937':'#ffffff';
+function getTheme(){try{const s=JSON.parse(localStorage.getItem(KEY+'-theme'));if(s)return s}catch(e){}return D.theme||null}
+function setTheme(t){D.theme=t;try{if(t)localStorage.setItem(KEY+'-theme',JSON.stringify(t));else localStorage.removeItem(KEY+'-theme')}catch(e){}save()}
 function applyTheme(){
-  const t=Object.assign({},THEME_DEFAULT,D.theme||{}),r=document.documentElement.style;
+  const th=getTheme()||{},t=Object.assign({},THEME_DEFAULT,th),r=document.documentElement.style;
+  (th.days||[]).forEach((c,i)=>{if(c&&D.days[i])D.days[i].color=c});
   ['app','bar','tabs','ck','nt','pl','lk'].forEach(k=>{r.setProperty('--c-'+k,t[k]);r.setProperty('--t-'+k,onColor(t[k]))});
   r.setProperty('--ac',t.ac);r.setProperty('--icon',t.icon);
 }
 function openTheme(){
-  const t=Object.assign({},THEME_DEFAULT,D.theme||{});
+  const t=Object.assign({},THEME_DEFAULT,getTheme()||{});
   const rows=[['app','BACKGROUND'],['bar','TOP BAR'],['ck','CHECKLIST'],['nt','NOTICE'],['pl','PLACES'],['lk','LINKS / BOOKING'],['tabs','BOTTOM TABS'],['ac','ACCENT'],['icon','PIN ICON']];
   openDlg('<h3>THEME</h3><div style="display:grid;grid-template-columns:1fr 64px;gap:8px 12px;align-items:center">'+
     rows.map(r=>'<span>'+r[1]+'</span><input type="color" data-th="'+r[0]+'" value="'+t[r[0]]+'" style="padding:2px;height:34px">').join('')+
@@ -381,13 +389,13 @@ function openTheme(){
 }
 $('#dlgBox').addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset&&t.dataset.th){D.theme=Object.assign({},THEME_DEFAULT,D.theme||{});D.theme[t.dataset.th]=t.value;applyTheme();save()}
-  if(t.dataset&&t.dataset.thd!==undefined){D.days[+t.dataset.thd].color=t.value;save();renderPlaces();drawMap(false)}
+  if(t.dataset&&t.dataset.th){const th=Object.assign({},THEME_DEFAULT,getTheme()||{});th[t.dataset.th]=t.value;setTheme(th);applyTheme()}
+  if(t.dataset&&t.dataset.thd!==undefined){const th=Object.assign({},THEME_DEFAULT,getTheme()||{});th.days=D.days.map(d=>d.color);th.days[+t.dataset.thd]=t.value;setTheme(th);applyTheme();renderPlaces();drawMap(false)}
 });
 $('#dlgBox').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pre){D.theme=Object.assign({},THEME_PRESETS[b.dataset.pre]);applyTheme();save();openTheme()}
-  else if(b.id==='thReset'){D.theme=null;applyTheme();save();openTheme()}
+  if(b.dataset.pre){const old=getTheme()||{};setTheme(Object.assign({},THEME_PRESETS[b.dataset.pre],old.days?{days:old.days}:{}));applyTheme();openTheme()}
+  else if(b.id==='thReset'){setTheme(null);applyTheme();openTheme()}
   else if(b.id==='thX'&&document.querySelector('#dlgBox [data-th]'))closeDlg();
 });
 $('#bTheme').onclick=openTheme;
@@ -859,20 +867,32 @@ async function renderTickets(){
 function tkForm(t){
   const isNew=!t;t=t||{id:uid(),title:'',kind:'etc',date:'',note:'',created:Date.now()};
   openDlg('<h3>'+(isNew?'티켓 추가':'티켓 수정')+'</h3>'+
-    '<label style="font-size:13px;color:#64748b">스캔본 / 사진 / PDF '+(isNew?'':'(바꿀 때만 선택)')+'</label><input type="file" id="tF" accept="image/*,application/pdf">'+
+    '<label style="font-size:13px;color:#64748b">스캔본 / 사진 / PDF '+(isNew?'':'(바꿀 때만 선택)')+'</label><input type="file" id="tF" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><small style="display:block;color:#64748b;margin:4px 0 8px">PDF · JPG · JPEG · PNG (여러 장 한 번에 선택 가능)</small>'+
     '<label style="font-size:13px;color:#64748b">이름</label><input id="tT" value="'+esc(t.title)+'" placeholder="예: 출발→도착 항공권">'+
     '<div class="row"><div><label style="font-size:13px;color:#64748b">종류</label><select id="tK">'+TK_KINDS.map(k=>'<option value="'+k[0]+'" '+(k[0]===t.kind?'selected':'')+'>'+k[2]+'</option>').join('')+'</select></div><div><label style="font-size:13px;color:#64748b">날짜</label><input type="date" id="tD" value="'+esc(t.date||'')+'"></div></div>'+
     '<label style="font-size:13px;color:#64748b">메모 (좌석·예약번호 등)</label><input id="tN" value="'+esc(t.note||'')+'">'+
     '<div class="row"><button id="tX">취소</button><button id="tOk" class="p">저장</button></div>');
   $('#tX').onclick=closeDlg;
-  $('#tF').onchange=e=>{const f=e.target.files[0];if(f&&!$('#tT').value.trim()){const n=f.name.replace(/\.[^.]+$/,'');$('#tT').value=n;$('#tK').value=tkGuess(n)}};
+  $('#tF').onchange=e=>{const f=e.target.files[0];if(f&&e.target.files.length===1&&!$('#tT').value.trim()){const n=f.name.replace(/\.[^.]+$/,'');$('#tT').value=n;$('#tK').value=tkGuess(n)}};
   $('#tOk').onclick=async()=>{
-    const f=$('#tF').files[0];
-    if(isNew&&!f)return toast('스캔본(사진 또는 PDF)을 선택하세요');
-    if(f){t.blob=f;t.mime=f.type||'application/octet-stream';t.fname=f.name}
-    t.title=$('#tT').value.trim()||(f?f.name.replace(/\.[^.]+$/,''):'티켓');t.kind=$('#tK').value;t.date=$('#tD').value;t.note=$('#tN').value.trim();
-    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();await TDB.put(t);closeDlg();renderTickets();toast('저장했어요')}
-    catch(e){toast('저장하지 못했어요 (저장 공간 부족?)')}
+    const files=[...$('#tF').files];
+    const okExt=/\.(pdf|jpe?g|png)$/i;
+    if(isNew&&!files.length)return toast('PDF, JPG, JPEG, PNG 파일을 선택하세요');
+    if(files.some(f=>!okExt.test(f.name)&&!/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)))return toast('PDF, JPG, JPEG, PNG 파일만 올릴 수 있어요');
+    const mimeOf=f=>f.type||(/\.pdf$/i.test(f.name)?'application/pdf':/\.png$/i.test(f.name)?'image/png':'image/jpeg');
+    const base=n=>n.replace(/\.[^.]+$/,'');
+    const kind=$('#tK').value,date=$('#tD').value,note=$('#tN').value.trim(),title=$('#tT').value.trim();
+    try{
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+      if(files.length<=1){
+        const f=files[0];if(f){t.blob=f;t.mime=mimeOf(f);t.fname=f.name}
+        t.title=title||(f?base(f.name):'티켓');t.kind=kind;t.date=date;t.note=note;await TDB.put(t);
+      }else{
+        for(let i=0;i<files.length;i++){const f=files[i];
+          await TDB.put({id:uid(),title:(i===0&&title)?title:base(f.name),kind:(i===0||!title)?kind:tkGuess(f.name),date,note,created:Date.now()+i,blob:f,mime:mimeOf(f),fname:f.name})}
+      }
+      closeDlg();renderTickets();toast(files.length>1?files.length+'장을 저장했어요':'저장했어요');
+    }catch(e){toast('저장하지 못했어요 (저장 공간 부족?)')}
   };
 }
 async function tkDetail(id){

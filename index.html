@@ -493,12 +493,12 @@ async function encode(){const raw=new TextEncoder().encode(JSON.stringify(D));
 async function decode(s){const u=unb64(s.slice(1));const raw=s[0]==='z'?await pipe(u,DecompressionStream):u;return JSON.parse(new TextDecoder().decode(raw))}
 $('#bShare').onclick=async()=>{
   const code=await encode(),url=location.href.split('#')[0]+'#d='+code;
-  openDlg(`<h3>🔗 링크로 공유</h3><p style="color:#64748b;margin:4px 0">친구가 이 링크를 열면 현재 여행 데이터의 사본을 가져올 수 있어요. (실시간 동시 편집은 아님)</p>
+  openDlg(`<h3>🔗 링크로 공유</h3><div style="background:#f0f9ff;border-radius:10px;padding:10px;margin:6px 0"><b>① 짧은 링크</b> <small style="color:#64748b">— 사이트에 게시된 일정 그대로 (제가 올린 버전)</small><input id="sShort" readonly value="${esc(location.href.split("#")[0].split("?")[0])}" style="margin:6px 0"><button id="sShortCopy" class="p">짧은 링크 복사</button></div><b>② 내가 수정한 내용까지 보내기</b> <small style="color:#64748b">(긴 링크)</small><p style="color:#64748b;margin:4px 0">친구가 이 링크를 열면 현재 여행 데이터의 사본을 가져올 수 있어요. (실시간 동시 편집은 아님)</p>
   <textarea id="sUrl" readonly>${esc(url)}</textarea>
   ${url.length>8000?'<p style="color:#b91c1c">⚠ 링크가 매우 깁니다('+url.length+'자). 일부 메신저에서 잘릴 수 있어요. 이 경우 💾 백업 파일로 보내세요.</p>':''}
   <p style="color:#64748b;font-size:13px">※ 링크는 이 HTML 파일이 웹(https)에 올라가 있어야 친구가 열 수 있어요. 파일 경로로는 친구 기기에서 열리지 않습니다.</p>
   <div class="row"><button id="sCopy" class="p">복사</button>${navigator.share?'<button id="sShare">공유…</button>':''}<button id="sX">닫기</button></div>`);
-  $('#sX').onclick=closeDlg;
+  $('#sX').onclick=closeDlg;$('#sShortCopy').onclick=async()=>{const v=$('#sShort').value;try{await navigator.clipboard.writeText(v)}catch(e){$('#sShort').select();document.execCommand('copy')}toast('짧은 링크 복사됨')};
   $('#sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){$('#sUrl').select();document.execCommand('copy')}toast('복사됨')};
   if($('#sShare'))$('#sShare').onclick=()=>navigator.share({title:D.title,url}).catch(()=>{});
 };

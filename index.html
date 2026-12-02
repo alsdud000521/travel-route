@@ -15,7 +15,7 @@ button{min-height:40px;padding:0 12px;border:1px solid var(--ln);background:#fff
 button.p{background:var(--ac);border-color:var(--ac);color:#fff}
 button.sm{min-height:34px;padding:0 9px}
 input,textarea,select{border:1px solid var(--ln);border-radius:8px;padding:8px;background:#fff;width:100%}
-#app{position:fixed;inset:0;display:grid;grid-template-rows:48px 1fr;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:48px 1fr 40px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #bar{display:flex;gap:6px;align-items:center;padding:0 10px;background:#bae6fd;color:#0c4a6e}
 #bar input{background:transparent;border:0;color:#0c4a6e;font-weight:700;font-size:17px;max-width:360px}
 #main>.col:first-child>.pn:nth-child(1)>h2{background:#d1fae5}
@@ -76,7 +76,7 @@ body.note #note{display:flex}
 #note textarea.memo{min-height:50vh;border:0;border-radius:0;background:repeating-linear-gradient(#fffdf5,#fffdf5 31px,#e8dcae 32px);line-height:32px;font-size:17px;padding:0 4px}
 #note label{font-size:13px;color:var(--mu);display:block;margin-top:12px}
 /* 캘린더 */
-#cal{position:fixed;inset:0;background:#f8fafc;z-index:3500;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#cal{position:fixed;left:0;right:0;top:calc(48px + env(safe-area-inset-top));bottom:calc(40px + env(safe-area-inset-bottom));background:#f8fafc;z-index:3500;display:none;flex-direction:column}
 body.cal #cal{display:flex}
 #cal .hd{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#e0f2fe;border-bottom:1px solid #bae6fd}
 #cal .wrap{flex:1;display:grid;grid-template-columns:1fr 230px;min-height:0}
@@ -104,6 +104,9 @@ body.ctab #cTable{display:block}
 #cTable td input.bad{background:#fee2e2}
 #cTable tr.done .t{text-decoration:line-through;opacity:.55}
 #cTable td.c{text-align:center;width:44px}
+#tabs{display:flex;align-items:flex-end;gap:2px;padding:0 8px;background:#e2e8f0;border-top:1px solid #cbd5e1;min-width:0}
+#tabs button{min-height:34px;border-radius:0 0 10px 10px;border:1px solid #cbd5e1;border-top:0;background:#f1f5f9;padding:0 20px;font-weight:700;color:#475569}
+#tabs button.on{background:#fff;color:#0369a1;box-shadow:inset 0 3px 0 var(--ac)}
 /* 공유/모달 */
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4000;display:none;align-items:center;justify-content:center}
 #dlg.on{display:flex}#dlg .box{background:#fff;border-radius:14px;padding:18px;width:min(560px,92vw);max-height:86vh;overflow:auto}
@@ -145,7 +148,6 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
     <span class="sp"></span>
     <button id="bSave" style="background:#0ea5e9;border-color:#0ea5e9;color:#fff">💾 저장</button>
     <button id="bShare">🔗 링크 공유</button>
-    <button id="bCal">📅 캘린더</button>
     <button id="bPdf">📓 굿노트로 열기</button>
   </div>
   <div id="main">
@@ -171,6 +173,7 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
         <div class="bd" id="lkList"></div></section>
     </div>
   </div>
+  <div id="tabs"><button data-v="map" class="on">1 지도</button><button data-v="cal">2 캘린더</button><button data-v="tab">3 표</button></div>
 </div>
 
 <div id="note">
@@ -188,7 +191,7 @@ body.printing #print{display:block;position:absolute;left:-10000px;top:0;width:7
 </div>
 
 <div id="cal">
-  <div class="hd"><button id="cBack">← 닫기</button><button id="cvCal" class="sm on">📅 달력</button><button id="cvTab" class="sm">📋 표</button><button id="cPrev" class="sm nav">◀</button><b id="cTitle" class="nav" style="min-width:110px;text-align:center"></b><button id="cNext" class="sm nav">▶</button><button id="cToday" class="sm nav">오늘</button><span style="flex:1"></span><small id="cHint" style="color:#0c4a6e">할 일을 누르면 날짜·내용 수정, 빈 날짜를 누르면 추가</small></div>
+  <div class="hd"><button id="cPrev" class="sm nav">◀</button><b id="cTitle" class="nav" style="min-width:110px;text-align:center"></b><button id="cNext" class="sm nav">▶</button><button id="cToday" class="sm nav">오늘</button><span style="flex:1"></span><small id="cHint" style="color:#0c4a6e">할 일을 누르면 날짜·내용 수정, 빈 날짜를 누르면 추가</small></div>
   <div class="wrap"><div class="cl"><div class="cwk" id="cWk"></div><div class="cgrid" id="cGrid"></div></div><div class="side"><h4 style="margin:0 0 6px">📌 날짜 미정</h4><div id="cSide"></div></div></div>
   <div id="cTable"></div>
 </div>
@@ -657,8 +660,6 @@ function editItem(c,dateForNew){
     save();closeDlg();renderCal();renderChecks();
   };
 }
-$('#bCal').onclick=()=>{calInit();document.body.classList.add('cal');calView(false)};
-$('#cBack').onclick=()=>document.body.classList.remove('cal');
 $('#cPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
 $('#cNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCal()};
 $('#cToday').onclick=()=>{const n=new Date();calY=n.getFullYear();calM=n.getMonth();renderCal()};
@@ -718,12 +719,19 @@ $('#cTable').addEventListener('click',e=>{
 });
 function calView(tab){
   document.body.classList.toggle('ctab',tab);
-  $('#cvTab').classList.toggle('on',tab);$('#cvCal').classList.toggle('on',!tab);
   $('#cHint').style.display=tab?'none':'';
   if(tab)renderTable();else renderCal();
   renderChecks();
 }
-$('#cvTab').onclick=()=>calView(true);$('#cvCal').onclick=()=>calView(false);
+// 하단 시트 탭: 1 지도 / 2 캘린더 / 3 표
+function setView(v){
+  document.body.classList.toggle('cal',v!=='map');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='map'){setTimeout(()=>{try{map.invalidateSize()}catch(e){}},50);return}
+  if(v==='cal')calInit();
+  calView(v==='tab');
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 /* ---------- 시작 ---------- */
 load();
 if(typeof L!=="undefined")initMap();else{map={invalidateSize(){},panTo(){}};layer={clearLayers(){}};}

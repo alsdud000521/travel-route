@@ -225,7 +225,7 @@ function drawMap(fit){
   else if(fit&&pts.length){   // 김해처럼 멀리 떨어진 점은 제외하고 대부분의 장소가 모인 곳에 맞춤
     const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],mA=med(pts.map(p=>p[0])),mO=med(pts.map(p=>p[1]));
     const near=pts.filter(p=>Math.abs(p[0]-mA)<3&&Math.abs(p[1]-mO)<3);
-    map.setView(L.latLngBounds(near.length?near:pts).getCenter(),12);   // 첫 화면: 시내 전체가 보이는 12단계
+    map.setView([mA,mO],12);   // 첫 화면: 시내 전체가 보이는 12단계
   }
 }
 function select(id,scroll){sel=id;renderPlaces();renderLinks();drawMap(false);

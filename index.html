@@ -208,10 +208,10 @@ html,body,#main{background:var(--c-app,#f5f5f5)}
     <div id="mapWrap">
       <div id="map"></div>
       <iframe id="gmap" title="Google 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-      <div id="mapTools">
+      <div id="mapTools"><button id="mGoogle" class="sm">GOOGLE MAPS</button><span id="gTools" style="display:none">
         <button id="mLeaf" class="sm on">ROUTE MAP</button><button id="mG" class="sm">GOOGLE MAP</button>
         <button id="mOpen" class="sm p">↗ OPEN IN GOOGLE MAPS</button><button id="mDay" class="sm p">↗ DAY DIRECTIONS</button><button id="mKml" class="sm p">↗ ALL PINS TO GOOGLE MY MAPS</button>
-      </div>
+      </span></div>
     </div>
     <div class="col">
       <section class="pn"><h2>PLACES <span class="sp"></span><button id="dayAdd" class="sm">+ DAY</button><button id="plAdd" class="sm p">+ DETAIL</button></h2>
@@ -1012,6 +1012,13 @@ $('#mKml').onclick=()=>{
   };
 };
 
+$('#mGoogle').onclick=()=>{
+  openDlg('<h3>GOOGLE MAPS</h3><div style="display:grid;gap:8px"><button id="gmOpen">선택한 장소를 구글맵에서 열기</button><button id="gmDay">이 일차 길찾기 (경유지 순서대로)</button><button id="gmAll">모든 핀을 구글 My Maps로 내보내기</button></div><button id="gmX" style="margin-top:10px">CLOSE</button>');
+  $('#gmX').onclick=closeDlg;
+  $('#gmOpen').onclick=()=>{closeDlg();$('#mOpen').click()};
+  $('#gmDay').onclick=()=>{closeDlg();$('#mDay').click()};
+  $('#gmAll').onclick=()=>{closeDlg();$('#mKml').click()};
+};
 /* ---------- 시작 ---------- */
 load();
 if(typeof L!=="undefined")initMap();else{map={invalidateSize(){},panTo(){}};layer={clearLayers(){}};}
